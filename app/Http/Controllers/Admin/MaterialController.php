@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreCourseCatalogRequest;
+use App\Http\Requests\Admin\UpdateCourseCatalogRequest;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\MaterialFeedback;
@@ -53,7 +55,23 @@ class MaterialController extends Controller
                 'lessons_count' => $c->lessons_count,
                 'order' => $c->order,
                 'exam_duration_minutes' => $c->exam_duration_minutes,
+                'tags' => $c->tags ?? [],
             ]);
+
+        $availableTags = [];
+        $seenCustomTags = [];
+        foreach ($courses as $courseData) {
+            foreach ($courseData['tags'] as $tag) {
+                $lower = mb_strtolower($tag, 'UTF-8');
+                if (in_array($lower, Course::PRESET_TAGS, true) || isset($seenCustomTags[$lower])) {
+                    continue;
+                }
+                $seenCustomTags[$lower] = true;
+                $availableTags[] = $tag;
+            }
+        }
+        natcasesort($availableTags);
+        $availableTags = array_values($availableTags);
 
         $activeCourse = $selectedCourseId ? Course::with(['parent', 'user'])->find($selectedCourseId) : Course::with(['parent', 'user'])->orderBy('order')->first();
 
@@ -113,6 +131,7 @@ class MaterialController extends Controller
         return Inertia::render('Admin/Materials/Index', [
             'courses' => $courses,
             'activeCourse' => $activeCourse,
+            'availableTags' => $availableTags,
             'lessons' => $lessons,
             'feedbacks' => $feedbacks,
         ]);
@@ -255,19 +274,15 @@ class MaterialController extends Controller
     /**
      * Store newly created course catalog.
      */
-    public function storeCatalog(Request $request): RedirectResponse
+    public function storeCatalog(StoreCourseCatalogRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'slug' => 'nullable|string|max:255|unique:courses,slug',
-            'description' => 'nullable|string',
-            'parent_id' => 'nullable|exists:courses,id',
-            'exam_duration_minutes' => 'nullable|integer|min:1|max:1440',
-        ]);
+        $validated = $request->validated();
 
         if (isset($validated['description']) && trim(strip_tags($validated['description'])) === '') {
             $validated['description'] = null;
         }
+
+        $validated['tags'] = Course::normalizeTags($validated['tags'] ?? []);
 
         $slug = ! empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['title']);
         $originalSlug = $slug;
@@ -290,20 +305,20 @@ class MaterialController extends Controller
     /**
      * Update existing course catalog.
      */
-    public function updateCatalog(Request $request, int $id): RedirectResponse
+    public function updateCatalog(UpdateCourseCatalogRequest $request, int $id): RedirectResponse
     {
         $course = Course::findOrFail($id);
 
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'slug' => 'required|string|max:255|unique:courses,slug,'.$id,
-            'description' => 'nullable|string',
-            'parent_id' => 'nullable|exists:courses,id',
-            'exam_duration_minutes' => 'nullable|integer|min:1|max:1440',
-        ]);
+        $validated = $request->validated();
 
         if (isset($validated['description']) && trim(strip_tags($validated['description'])) === '') {
             $validated['description'] = null;
+        }
+
+        if ($request->exists('tags')) {
+            $validated['tags'] = Course::normalizeTags($validated['tags'] ?? []);
+        } else {
+            unset($validated['tags']);
         }
 
         if (! empty($validated['parent_id']) && (int) $validated['parent_id'] === $id) {

@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { PageProps } from '@/types';
 import { useTranslation } from '@/utils/useTranslation';
+import CourseTagBadges, { getCourseTagLabel } from '@/Components/CourseTagBadges';
 
 interface LessonItem {
     id: number;
@@ -18,6 +19,7 @@ interface CourseItem {
     slug: string;
     category?: 'dhamma' | 'vinaya' | 'abhidhamma' | 'pali' | string;
     target_audience?: string;
+    tags?: string[] | null;
     description?: string | null;
     user?: {
         id: number;
@@ -116,11 +118,12 @@ export default function Home({
                 !query ||
                 course.title.toLowerCase().includes(query) ||
                 (course.description && course.description.toLowerCase().includes(query)) ||
+                (course.tags && course.tags.some((tag) => tag.toLowerCase().includes(query) || getCourseTagLabel(tag, t).toLowerCase().includes(query))) ||
                 (course.lessons && course.lessons.some((l) => l.title.toLowerCase().includes(query)));
 
             return matchesCat && matchesQuery;
         });
-    }, [courses, selectedCategory, searchQuery]);
+    }, [courses, selectedCategory, searchQuery, t]);
 
     return (
         <>
@@ -1026,6 +1029,7 @@ export default function Home({
                                                                     {course.category}
                                                                 </span>
                                                             )}
+                                                            <CourseTagBadges tags={course.tags} size="xs" />
                                                             {course.target_audience && course.target_audience !== 'all' && (
                                                                 <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-stone-100 text-stone-600 font-medium capitalize">
                                                                     {course.target_audience}
@@ -1129,6 +1133,7 @@ export default function Home({
                                                                                     </div>
                                                                                 )}
                                                                             </div>
+                                                                            <CourseTagBadges tags={child.tags} size="xs" />
 
                                                                             {child.description && (
                                                                                 <div

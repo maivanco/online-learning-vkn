@@ -11,6 +11,14 @@ class Course extends Model
 {
     use HasFactory;
 
+    /** @var array<int, string> */
+    public const array PRESET_TAGS = [
+        'required',
+        'optional',
+        'beginner',
+        'advanced',
+    ];
+
     protected $fillable = [
         'parent_id',
         'user_id',
@@ -20,14 +28,57 @@ class Course extends Model
         'target_audience', // all, monastics, lay
         'description',
         'exam_duration_minutes',
+        'tags',
         'thumbnail',
         'order',
     ];
 
     protected $casts = [
         'exam_duration_minutes' => 'integer',
+        'tags' => 'array',
         'order' => 'integer',
     ];
+
+    /**
+     * Normalize, canonicalize presets, and deduplicate course tags.
+     *
+     * @param  array<int, mixed>|null  $tags
+     * @return array<int, string>
+     */
+    public static function normalizeTags(?array $tags): array
+    {
+        if ($tags === null) {
+            return [];
+        }
+
+        $normalized = [];
+        $seen = [];
+
+        foreach ($tags as $tag) {
+            if (! is_string($tag)) {
+                continue;
+            }
+
+            $clean = preg_replace('/\s+/u', ' ', trim($tag));
+            if ($clean === null || $clean === '') {
+                continue;
+            }
+
+            $lower = mb_strtolower($clean, 'UTF-8');
+            if (in_array($lower, self::PRESET_TAGS, true)) {
+                $clean = $lower;
+            }
+
+            if (isset($seen[$lower])) {
+                continue;
+            }
+
+            $seen[$lower] = true;
+            $normalized[] = $clean;
+        }
+
+        return $normalized;
+    }
 
     /**
      * Creator / Author of this course.

@@ -68,6 +68,7 @@ class StudentCourseController extends Controller
                     'id' => $cls->id,
                     'name' => $cls->name,
                     'course_title' => $cls->course?->title ?? '',
+                    'course_tags' => $cls->course?->tags ?? [],
                     'category' => $cls->course?->category ?? '',
                     'instructor' => $cls->user ? [
                         'id' => $cls->user->id,
@@ -181,6 +182,7 @@ class StudentCourseController extends Controller
                     'id' => $class->course?->id,
                     'title' => $class->course?->title,
                     'category' => $class->course?->category,
+                    'tags' => $class->course?->tags ?? [],
                 ],
                 'instructor' => $class->user ? [
                     'id' => $class->user->id,

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature\Admin;
 
 use App\Models\Course;
-use App\Models\CourseClass;
 use App\Models\Lesson;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -18,7 +17,9 @@ class MaterialCatalogTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $teacher;
+
     protected User $student;
 
     protected function setUp(): void
@@ -75,13 +76,12 @@ class MaterialCatalogTest extends TestCase
         $response = $this->actingAs($this->admin)->get(route('admin.materials.index'));
 
         $response->assertStatus(200);
-        $response->assertInertia(fn (Assert $page) =>
-            $page->component('Admin/Materials/Index')
-                ->has('courses', 2)
-                ->where('courses.0.title', 'Theravada Dhamma')
-                ->where('courses.1.title', 'Four Noble Truths')
-                ->where('courses.1.parent_id', $parentCourse->id)
-                ->where('courses.1.parent.title', 'Theravada Dhamma')
+        $response->assertInertia(fn (Assert $page) => $page->component('Admin/Materials/Index')
+            ->has('courses', 2)
+            ->where('courses.0.title', 'Theravada Dhamma')
+            ->where('courses.1.title', 'Four Noble Truths')
+            ->where('courses.1.parent_id', $parentCourse->id)
+            ->where('courses.1.parent.title', 'Theravada Dhamma')
         );
     }
 
@@ -481,5 +481,113 @@ class MaterialCatalogTest extends TestCase
         $course->refresh();
         $this->assertEquals(90, $course->exam_duration_minutes);
     }
-}
 
+    public function test_admin_and_teacher_can_create_course_catalog_with_tags(): void
+    {
+        $adminResponse = $this->actingAs($this->admin)->post(route('admin.materials.catalogs.store'), [
+            'title' => 'Tagged Admin Course',
+            'tags' => ['Required', '  optional ', 'Core Track', 'required', 'core track', '   '],
+        ]);
+
+        $adminResponse->assertRedirect();
+        $adminCourse = Course::where('slug', 'tagged-admin-course')->first();
+        $this->assertNotNull($adminCourse);
+        $this->assertSame(['required', 'optional', 'Core Track'], $adminCourse->tags);
+
+        $teacherResponse = $this->actingAs($this->teacher)->post(route('admin.materials.catalogs.store'), [
+            'title' => 'Tagged Teacher Course',
+            'tags' => ['optional', 'Pali Basics'],
+        ]);
+
+        $teacherResponse->assertRedirect();
+        $teacherCourse = Course::where('slug', 'tagged-teacher-course')->first();
+        $this->assertNotNull($teacherCourse);
+        $this->assertSame(['optional', 'Pali Basics'], $teacherCourse->tags);
+    }
+
+    public function test_admin_can_update_and_clear_course_catalog_tags(): void
+    {
+        $course = Course::create([
+            'title' => 'Editable Tagged Course',
+            'slug' => 'editable-tagged-course',
+            'tags' => ['required', 'Pali'],
+        ]);
+
+        $updateResponse = $this->actingAs($this->admin)->put(route('admin.materials.catalogs.update', $course->id), [
+            'title' => 'Editable Tagged Course',
+            'slug' => 'editable-tagged-course',
+            'tags' => ['optional', 'Elective'],
+        ]);
+
+        $updateResponse->assertRedirect();
+        $this->assertSame(['optional', 'Elective'], $course->fresh()->tags);
+
+        $clearResponse = $this->actingAs($this->admin)->put(route('admin.materials.catalogs.update', $course->id), [
+            'title' => 'Editable Tagged Course',
+            'slug' => 'editable-tagged-course',
+            'tags' => [],
+        ]);
+
+        $clearResponse->assertRedirect();
+        $this->assertSame([], $course->fresh()->tags);
+
+        $course->update(['tags' => ['required', 'Preserved Tag']]);
+
+        $preserveResponse = $this->actingAs($this->admin)->put(route('admin.materials.catalogs.update', $course->id), [
+            'title' => 'Editable Tagged Course Renamed',
+            'slug' => 'editable-tagged-course',
+        ]);
+
+        $preserveResponse->assertRedirect();
+        $this->assertSame(['required', 'Preserved Tag'], $course->fresh()->tags);
+    }
+
+    public function test_course_catalog_tags_validation_rejects_invalid_input(): void
+    {
+        $nonArrayResponse = $this->actingAs($this->admin)->post(route('admin.materials.catalogs.store'), [
+            'title' => 'Invalid Non Array Tags',
+            'tags' => 'required',
+        ]);
+        $nonArrayResponse->assertSessionHasErrors('tags');
+
+        $tooLongResponse = $this->actingAs($this->admin)->post(route('admin.materials.catalogs.store'), [
+            'title' => 'Invalid Long Tag',
+            'tags' => [str_repeat('a', 51)],
+        ]);
+        $tooLongResponse->assertSessionHasErrors('tags.0');
+
+        $tooManyTags = array_map(fn (int $i): string => "tag-{$i}", range(1, 21));
+        $tooManyResponse = $this->actingAs($this->admin)->post(route('admin.materials.catalogs.store'), [
+            'title' => 'Invalid Too Many Tags',
+            'tags' => $tooManyTags,
+        ]);
+        $tooManyResponse->assertSessionHasErrors('tags');
+    }
+
+    public function test_materials_index_exposes_course_tags_and_available_tags(): void
+    {
+        Course::create([
+            'title' => 'First Course',
+            'slug' => 'first-course',
+            'order' => 1,
+            'tags' => ['required', 'Core Track'],
+        ]);
+
+        Course::create([
+            'title' => 'Second Course',
+            'slug' => 'second-course',
+            'order' => 2,
+            'tags' => ['optional', 'core track', 'Elective'],
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.materials.index'));
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Materials/Index')
+            ->where('courses.0.tags', ['required', 'Core Track'])
+            ->where('activeCourse.tags', ['required', 'Core Track'])
+            ->where('availableTags', ['Core Track', 'Elective'])
+        );
+    }
+}

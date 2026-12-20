@@ -2,6 +2,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
 import { PageProps } from '@/types';
 import { useTranslation } from '@/utils/useTranslation';
+import CourseTagBadges from '@/Components/CourseTagBadges';
 
 interface LessonProgress {
     id: number;
@@ -19,6 +20,7 @@ interface EnrolledClass {
     id: number;
     name: string;
     course_title: string;
+    course_tags?: string[] | null;
     category: string;
     instructor?: {
         id?: number;
@@ -227,6 +229,7 @@ export default function StudentDashboard({ auth, enrolledClasses, practiceTarget
                                             <p className="text-xs text-amber-900/80 font-medium mt-0.5">
                                                 {cls.course_title} &bull; <span className="uppercase text-[10px]">{cls.category}</span>
                                             </p>
+                                            <CourseTagBadges tags={cls.course_tags} size="xs" className="mt-1.5" />
                                             {cls.instructor && (
                                                 <div className="flex items-center gap-1.5 text-[11px] text-stone-600 mt-2 font-medium bg-stone-50 px-2.5 py-1 rounded-lg border border-stone-200/60 w-fit">
                                                     <svg className="w-3.5 h-3.5 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">

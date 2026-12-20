@@ -2,6 +2,7 @@ import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { PageProps, ClassCommentItem } from '@/types';
 import { useTranslation } from '@/utils/useTranslation';
+import CourseTagBadges from '@/Components/CourseTagBadges';
 import ClassCommentsSection from '@/Components/Comments/ClassCommentsSection';
 
 interface LessonItem {
@@ -24,6 +25,7 @@ interface StudentClassItem {
         id: number;
         title: string;
         category: string;
+        tags?: string[] | null;
     };
     instructor: {
         id: number;
@@ -160,6 +162,7 @@ export default function StudentClassShow({ auth, classItem, comments = [], pract
                             <p className="text-stone-300 text-sm mt-1">
                                 {classItem.course.title}
                             </p>
+                            <CourseTagBadges tags={classItem.course.tags} size="xs" className="mt-1.5" />
                         </div>
 
                         {classItem.description && (
