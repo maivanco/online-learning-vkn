@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Student\StoreMaterialFeedbackRequest;
 use App\Models\ClassComment;
 use App\Models\CourseClass;
 use App\Models\Lesson;
@@ -16,6 +17,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -39,25 +41,9 @@ class StudentCourseController extends Controller
                     ->get()
                     ->keyBy('lesson_id');
 
-                $completedLessonsCount = 0;
-                $lessonsData = $lessons->map(function ($l) use ($progressRecords, &$completedLessonsCount) {
-                    $p = $progressRecords->get($l->id);
-                    $isCompleted = (bool) ($p?->is_completed ?? false);
-                    if ($isCompleted) {
-                        $completedLessonsCount++;
-                    }
-
-                    return [
-                        'id' => $l->id,
-                        'title' => $l->title,
-                        'order' => $l->order,
-                        'reading_completed' => (bool) ($p?->reading_completed ?? false),
-                        'video_completed' => (bool) ($p?->video_completed ?? false),
-                        'practice_count' => (int) ($p?->practice_count ?? 0),
-                        'practice_completed' => (bool) ($p?->practice_completed ?? false),
-                        'is_completed' => $isCompleted,
-                    ];
-                });
+                $lessonsDataResult = $this->buildLessonsWithSequentialLock($lessons, $progressRecords);
+                $lessonsData = $lessonsDataResult['lessons'];
+                $completedLessonsCount = $lessonsDataResult['completed_count'];
 
                 $totalLessons = $lessons->count();
                 $percentage = $totalLessons > 0 ? round(($completedLessonsCount / $totalLessons) * 100) : 0;
@@ -128,7 +114,7 @@ class StudentCourseController extends Controller
         $user = $request->user();
 
         $class = CourseClass::with([
-            'course.lessons' => fn ($q) => $q->orderBy('order'),
+            'course.lessons' => fn ($q) => $q->orderBy('order', 'asc')->orderBy('id', 'asc'),
             'user:id,name,username,email',
         ])->findOrFail($classId);
 
@@ -156,32 +142,11 @@ class StudentCourseController extends Controller
             ->get()
             ->keyBy('lesson_id');
 
-        $completedLessonsCount = 0;
         $practiceTarget = Setting::getPracticeTarget();
 
-        $lessonsData = $lessons->map(function ($lesson) use ($progressRecords, $practiceTarget, &$completedLessonsCount) {
-            $prog = $progressRecords->get($lesson->id);
-            $readingCompleted = (bool) ($prog?->reading_completed ?? false);
-            $videoCompleted = (bool) ($prog?->video_completed ?? false);
-            $practiceCount = (int) ($prog?->practice_count ?? 0);
-            $practiceCompleted = $practiceCount >= $practiceTarget;
-            $isCompleted = $readingCompleted && $videoCompleted && $practiceCompleted;
-
-            if ($isCompleted) {
-                $completedLessonsCount++;
-            }
-
-            return [
-                'id' => $lesson->id,
-                'title' => $lesson->title,
-                'order' => $lesson->order,
-                'reading_completed' => $readingCompleted,
-                'video_completed' => $videoCompleted,
-                'practice_count' => $practiceCount,
-                'practice_completed' => $practiceCompleted,
-                'is_completed' => $isCompleted,
-            ];
-        });
+        $lessonsDataResult = $this->buildLessonsWithSequentialLock($lessons, $progressRecords);
+        $lessonsData = $lessonsDataResult['lessons'];
+        $completedLessonsCount = $lessonsDataResult['completed_count'];
 
         $totalLessons = $lessons->count();
         $progressPercentage = $totalLessons > 0 ? (int) round(($completedLessonsCount / $totalLessons) * 100) : 0;
@@ -276,6 +241,15 @@ class StudentCourseController extends Controller
         $user = $request->user();
 
         $class = CourseClass::with('course')->findOrFail($classId);
+        $lesson = Lesson::where('course_id', $class->course_id)->findOrFail($lessonId);
+
+        $blockingLesson = $this->findIncompletePrerequisiteLesson($user->id, $classId, $class->course_id, $lesson->id);
+        if ($blockingLesson !== null) {
+            return redirect()->route('student.dashboard')->with(
+                'error',
+                __('student.lesson_locked_error', ['lesson' => $blockingLesson->title])
+            );
+        }
 
         // Auto-enroll student into this class if not already enrolled
         if (! $user->enrolledClasses()->where('classes.id', $classId)->exists()) {
@@ -290,8 +264,6 @@ class StudentCourseController extends Controller
                 'status' => 'enrolled',
             ]);
         }
-
-        $lesson = Lesson::where('course_id', $class->course_id)->findOrFail($lessonId);
 
         // Retrieve or initialize student progress for this lesson
         $progress = StudentProgress::firstOrCreate(
@@ -331,7 +303,10 @@ class StudentCourseController extends Controller
             ->get();
 
         // Sibling lessons for navigation
-        $allLessons = Lesson::where('course_id', $class->course_id)->orderBy('order')->get(['id', 'title', 'order']);
+        $allLessons = Lesson::where('course_id', $class->course_id)
+            ->orderBy('order', 'asc')
+            ->orderBy('id', 'asc')
+            ->get(['id', 'title', 'order']);
 
         // Check if all lessons in class are completed
         $completedLessonsCount = StudentProgress::where('user_id', $user->id)
@@ -385,6 +360,16 @@ class StudentCourseController extends Controller
     public function completeReading(Request $request, int $classId, int $lessonId): RedirectResponse
     {
         $user = $request->user();
+        $class = CourseClass::findOrFail($classId);
+        $lesson = Lesson::where('course_id', $class->course_id)->findOrFail($lessonId);
+
+        $blockingLesson = $this->findIncompletePrerequisiteLesson($user->id, $classId, $class->course_id, $lesson->id);
+        if ($blockingLesson !== null) {
+            return redirect()->route('student.dashboard')->with(
+                'error',
+                __('student.lesson_locked_error', ['lesson' => $blockingLesson->title])
+            );
+        }
 
         $progress = StudentProgress::firstOrCreate(
             ['user_id' => $user->id, 'class_id' => $classId, 'lesson_id' => $lessonId]
@@ -403,6 +388,16 @@ class StudentCourseController extends Controller
     public function completeVideo(Request $request, int $classId, int $lessonId): RedirectResponse
     {
         $user = $request->user();
+        $class = CourseClass::findOrFail($classId);
+        $lesson = Lesson::where('course_id', $class->course_id)->findOrFail($lessonId);
+
+        $blockingLesson = $this->findIncompletePrerequisiteLesson($user->id, $classId, $class->course_id, $lesson->id);
+        if ($blockingLesson !== null) {
+            return redirect()->route('student.dashboard')->with(
+                'error',
+                __('student.lesson_locked_error', ['lesson' => $blockingLesson->title])
+            );
+        }
 
         $progress = StudentProgress::firstOrCreate(
             ['user_id' => $user->id, 'class_id' => $classId, 'lesson_id' => $lessonId]
@@ -422,22 +417,33 @@ class StudentCourseController extends Controller
     /**
      * Submit feedback/error report for reading material.
      */
-    public function submitFeedback(Request $request, int $classId, int $lessonId): RedirectResponse
+    public function submitFeedback(StoreMaterialFeedbackRequest $request, int $classId, int $lessonId): RedirectResponse
     {
         $user = $request->user();
+        $class = CourseClass::findOrFail($classId);
+        $lesson = Lesson::where('course_id', $class->course_id)->findOrFail($lessonId);
+        $validated = $request->validated();
 
-        $validated = $request->validate([
-            'content' => 'required|string|min:5|max:2000',
-        ]);
+        $imagePaths = [];
+        if ($request->hasFile('images')) {
+            $directory = 'feedbacks/'.date('Y/m');
+            foreach ($request->file('images') as $image) {
+                $storedPath = $image->store($directory, 'public');
+                if ($storedPath !== false) {
+                    $imagePaths[] = $storedPath;
+                }
+            }
+        }
 
         MaterialFeedback::create([
-            'lesson_id' => $lessonId,
+            'lesson_id' => $lesson->id,
             'user_id' => $user->id,
             'content' => $validated['content'],
+            'images' => $imagePaths !== [] ? $imagePaths : null,
             'status' => 'pending',
         ]);
 
-        return back()->with('success', 'Feedback submitted to the monastery instructor. Thank you!');
+        return back()->with('success', __('student.feedback_submit_success'));
     }
 
     /**
@@ -450,6 +456,15 @@ class StudentCourseController extends Controller
         ]);
 
         $class = CourseClass::findOrFail($classId);
+        $lesson = Lesson::where('course_id', $class->course_id)->findOrFail($lessonId);
+
+        $blockingLesson = $this->findIncompletePrerequisiteLesson($request->user()->id, $classId, $class->course_id, $lesson->id);
+        if ($blockingLesson !== null) {
+            return response()->json([
+                'message' => __('student.lesson_locked_error', ['lesson' => $blockingLesson->title]),
+            ], 403);
+        }
+
         $question = Question::where('course_id', $class->course_id)
             ->findOrFail((int) $request->input('question_id'));
 
@@ -495,6 +510,16 @@ class StudentCourseController extends Controller
     public function recordPracticeAttempt(Request $request, int $classId, int $lessonId): RedirectResponse
     {
         $user = $request->user();
+        $class = CourseClass::findOrFail($classId);
+        $lesson = Lesson::where('course_id', $class->course_id)->findOrFail($lessonId);
+
+        $blockingLesson = $this->findIncompletePrerequisiteLesson($user->id, $classId, $class->course_id, $lesson->id);
+        if ($blockingLesson !== null) {
+            return redirect()->route('student.dashboard')->with(
+                'error',
+                __('student.lesson_locked_error', ['lesson' => $blockingLesson->title])
+            );
+        }
 
         $progress = StudentProgress::firstOrCreate(
             ['user_id' => $user->id, 'class_id' => $classId, 'lesson_id' => $lessonId]
@@ -1037,5 +1062,78 @@ class StudentCourseController extends Controller
                 'completed_at_vi' => sprintf('%02d/%02d/%d', $completedAt->day, $completedAt->month, $completedAt->year),
             ],
         ]);
+    }
+
+    /**
+     * Build ordered lesson progress payloads with sequential lock status.
+     *
+     * @param  Collection<int, Lesson>  $lessons
+     * @param  Collection<int, StudentProgress>  $progressRecords
+     * @return array{lessons: Collection<int, array<string, mixed>>, completed_count: int}
+     */
+    private function buildLessonsWithSequentialLock(Collection $lessons, Collection $progressRecords): array
+    {
+        $completedLessonsCount = 0;
+        $previousCompleted = true;
+
+        $lessonsData = $lessons->values()->map(function (Lesson $lesson) use ($progressRecords, &$completedLessonsCount, &$previousCompleted): array {
+            $progress = $progressRecords->get($lesson->id);
+            $isCompleted = (bool) ($progress?->is_completed ?? false);
+            $isLocked = ! $previousCompleted;
+
+            if ($isCompleted) {
+                $completedLessonsCount++;
+            }
+
+            $previousCompleted = $previousCompleted && $isCompleted;
+
+            return [
+                'id' => $lesson->id,
+                'title' => $lesson->title,
+                'order' => $lesson->order,
+                'reading_completed' => (bool) ($progress?->reading_completed ?? false),
+                'video_completed' => (bool) ($progress?->video_completed ?? false),
+                'practice_count' => (int) ($progress?->practice_count ?? 0),
+                'practice_completed' => (bool) ($progress?->practice_completed ?? false),
+                'is_completed' => $isCompleted,
+                'is_locked' => $isLocked,
+            ];
+        });
+
+        return [
+            'lessons' => $lessonsData,
+            'completed_count' => $completedLessonsCount,
+        ];
+    }
+
+    /**
+     * Find the first incomplete prerequisite lesson strictly before the target lesson.
+     */
+    private function findIncompletePrerequisiteLesson(int $userId, int $classId, int $courseId, int $targetLessonId): ?Lesson
+    {
+        $orderedLessons = Lesson::where('course_id', $courseId)
+            ->orderBy('order', 'asc')
+            ->orderBy('id', 'asc')
+            ->get(['id', 'title', 'order']);
+
+        $precedingLessons = $orderedLessons->takeWhile(fn (Lesson $lesson): bool => $lesson->id !== $targetLessonId);
+        if ($precedingLessons->isEmpty()) {
+            return null;
+        }
+
+        $completedLessonIds = StudentProgress::where('user_id', $userId)
+            ->where('class_id', $classId)
+            ->whereIn('lesson_id', $precedingLessons->pluck('id')->all())
+            ->where('is_completed', true)
+            ->pluck('lesson_id')
+            ->all();
+
+        foreach ($precedingLessons as $precedingLesson) {
+            if (! in_array($precedingLesson->id, $completedLessonIds, true)) {
+                return $precedingLesson;
+            }
+        }
+
+        return null;
     }
 }

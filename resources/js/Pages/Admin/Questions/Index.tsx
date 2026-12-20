@@ -4,6 +4,7 @@ import { Head, Link, useForm, router } from '@inertiajs/react';
 import { PageProps } from '@/types';
 import { useTranslation } from '@/utils/useTranslation';
 import RichTextEditor from '@/Components/RichTextEditor';
+import RichTextContent from '@/Components/RichTextContent';
 
 interface QuestionItem {
     id: number;
@@ -100,6 +101,7 @@ export default function QuestionBankIndex({
     };
 
     const openEdit = (q: QuestionItem) => {
+        editForm.clearErrors();
         setSelectedQuestionForEdit(q);
         editForm.setData({
             lesson_id: q.lesson_id ? String(q.lesson_id) : '',
@@ -275,6 +277,7 @@ export default function QuestionBankIndex({
 
                         <button
                             onClick={() => {
+                                questionForm.clearErrors();
                                 questionForm.setData('course_id', selectedCourseId);
                                 questionForm.setData('lesson_id', selectedLessonId ? String(selectedLessonId) : '');
                                 setIsAddModalOpen(true);
@@ -496,7 +499,7 @@ export default function QuestionBankIndex({
 
                                     {/* Multiple Choice Options */}
                                     {!isEssay && (
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm pt-1">
                                             <div className={`p-2.5 rounded-lg border ${q.correct_option === 'A' ? 'bg-emerald-50 border-emerald-400 font-semibold text-emerald-900' : 'bg-gray-50 border-gray-200 text-gray-700'}`}>
                                                 <span className="font-bold mr-1.5">A.</span> {q.option_a}
                                             </div>
@@ -521,9 +524,10 @@ export default function QuestionBankIndex({
                                                 </svg>
                                                 {isEssay ? t('questions.essay_answer_label') : t('questions.explanation_label')}
                                             </span>
-                                            <p className="whitespace-pre-line leading-relaxed text-xs">
-                                                {q.explanation}
-                                            </p>
+                                            <RichTextContent
+                                                content={q.explanation}
+                                                className={isEssay ? 'text-amber-950' : 'text-stone-800'}
+                                            />
                                         </div>
                                     )}
                                 </div>
@@ -699,12 +703,13 @@ export default function QuestionBankIndex({
                                         <label className="block font-medium text-gray-700 mb-1">
                                             {t('questions.explanation_field')}
                                         </label>
-                                        <textarea
-                                            rows={3}
+                                        <RichTextEditor
+                                            key="create-quiz-explanation"
                                             value={questionForm.data.explanation}
-                                            onChange={(e) => questionForm.setData('explanation', e.target.value)}
-                                            className="w-full rounded-lg border-gray-300 text-xs focus:ring-amber-500 focus:border-amber-500"
+                                            onChange={(html) => questionForm.setData('explanation', html)}
                                             placeholder={t('questions.explanation_placeholder')}
+                                            minHeight="120px"
+                                            error={questionForm.errors.explanation}
                                         />
                                     </div>
                                 </>
@@ -730,12 +735,13 @@ export default function QuestionBankIndex({
                                         <label className="block font-medium text-gray-700 mb-1">
                                             {t('questions.essay_sample_answer')}
                                         </label>
-                                        <textarea
-                                            rows={4}
+                                        <RichTextEditor
+                                            key="create-essay-explanation"
                                             value={questionForm.data.explanation}
-                                            onChange={(e) => questionForm.setData('explanation', e.target.value)}
-                                            className="w-full rounded-lg border-gray-300 text-xs focus:ring-amber-500 focus:border-amber-500"
+                                            onChange={(html) => questionForm.setData('explanation', html)}
                                             placeholder={t('questions.essay_sample_placeholder')}
+                                            minHeight="140px"
+                                            error={questionForm.errors.explanation}
                                         />
                                     </div>
                                 </>
@@ -928,12 +934,13 @@ export default function QuestionBankIndex({
 
                                     <div>
                                         <label className="block font-medium text-gray-700 mb-1">{t('questions.explanation_field')}</label>
-                                        <textarea
-                                            rows={3}
+                                        <RichTextEditor
+                                            key={`edit-${selectedQuestionForEdit.id}-quiz-explanation`}
                                             value={editForm.data.explanation}
-                                            onChange={(e) => editForm.setData('explanation', e.target.value)}
-                                            className="w-full rounded-lg border-gray-300 text-xs focus:ring-amber-500 focus:border-amber-500"
-                                            required
+                                            onChange={(html) => editForm.setData('explanation', html)}
+                                            placeholder={t('questions.explanation_placeholder')}
+                                            minHeight="120px"
+                                            error={editForm.errors.explanation}
                                         />
                                     </div>
                                 </>
@@ -957,12 +964,13 @@ export default function QuestionBankIndex({
 
                                     <div>
                                         <label className="block font-medium text-gray-700 mb-1">{t('questions.essay_sample_answer')}</label>
-                                        <textarea
-                                            rows={4}
+                                        <RichTextEditor
+                                            key={`edit-${selectedQuestionForEdit.id}-essay-explanation`}
                                             value={editForm.data.explanation}
-                                            onChange={(e) => editForm.setData('explanation', e.target.value)}
-                                            className="w-full rounded-lg border-gray-300 text-xs focus:ring-amber-500 focus:border-amber-500"
+                                            onChange={(html) => editForm.setData('explanation', html)}
                                             placeholder={t('questions.essay_sample_placeholder')}
+                                            minHeight="140px"
+                                            error={editForm.errors.explanation}
                                         />
                                     </div>
                                 </>

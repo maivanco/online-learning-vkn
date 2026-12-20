@@ -5,6 +5,7 @@ import axios from 'axios';
 import { PageProps, ClassCommentItem } from '@/types';
 import { useTranslation } from '@/utils/useTranslation';
 import ClassCommentsSection from '@/Components/Comments/ClassCommentsSection';
+import RichTextContent from '@/Components/RichTextContent';
 
 interface LessonProgress {
     lesson_id: number;
@@ -1085,7 +1086,7 @@ export default function ClassShow({ auth, classItem, students: initialStudents, 
 
                                                         {/* Quiz Question: Options Display */}
                                                         {!isEssay ? (
-                                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
                                                                 {(['A', 'B', 'C', 'D'] as const).map((optKey) => {
                                                                     const optField = `option_${optKey.toLowerCase()}` as keyof ExamQuestionResult;
                                                                     const optText = q[optField] as string | undefined;
@@ -1157,8 +1158,8 @@ export default function ClassShow({ auth, classItem, students: initialStudents, 
                                                                             </svg>
                                                                             <span>{t('classes.grading_guide_label')}</span>
                                                                         </div>
-                                                                        <div className="text-stone-700 leading-relaxed pl-5 whitespace-pre-wrap">
-                                                                            {q.explanation}
+                                                                        <div className="pl-5">
+                                                                            <RichTextContent content={q.explanation} className="text-stone-700" />
                                                                         </div>
                                                                     </div>
                                                                 )}
@@ -1277,13 +1278,13 @@ export default function ClassShow({ auth, classItem, students: initialStudents, 
 
                                                         {/* Explanation for Quiz questions */}
                                                         {!isEssay && q.explanation && (
-                                                            <div className="p-3 rounded-lg border border-amber-100 bg-amber-50/50 text-[11px] text-stone-700 flex items-start gap-2">
+                                                            <div className="p-3 rounded-lg border border-amber-100 bg-amber-50/50 text-xs text-stone-700 flex items-start gap-2">
                                                                 <svg className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                                                 </svg>
-                                                                <div>
-                                                                    <strong className="text-amber-900">{t('classes.explanation_label')} </strong>
-                                                                    <span>{q.explanation}</span>
+                                                                <div className="min-w-0 flex-1 space-y-1">
+                                                                    <strong className="text-amber-900 block text-[11px]">{t('classes.explanation_label')}</strong>
+                                                                    <RichTextContent content={q.explanation} className="text-stone-700" />
                                                                 </div>
                                                             </div>
                                                         )}

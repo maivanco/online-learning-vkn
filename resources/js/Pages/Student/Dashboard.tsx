@@ -12,6 +12,7 @@ interface LessonProgress {
     practice_count: number;
     practice_completed: boolean;
     is_completed: boolean;
+    is_locked: boolean;
 }
 
 interface EnrolledClass {
@@ -46,6 +47,7 @@ interface EnrolledClass {
 interface StudentDashboardProps extends PageProps {
     enrolledClasses: EnrolledClass[];
     upcomingClasses?: any[];
+    practiceTarget?: number;
     user: {
         name: string;
         username: string;
@@ -53,7 +55,7 @@ interface StudentDashboardProps extends PageProps {
     };
 }
 
-export default function StudentDashboard({ auth, enrolledClasses, user, flash }: StudentDashboardProps) {
+export default function StudentDashboard({ auth, enrolledClasses, practiceTarget = 10, user, flash }: StudentDashboardProps) {
     const t = useTranslation();
 
     return (
@@ -338,33 +340,63 @@ export default function StudentDashboard({ auth, enrolledClasses, user, flash }:
                                                 {cls.lessons.map((lesson) => (
                                                     <div
                                                         key={lesson.id}
-                                                        className="flex items-center justify-between p-2.5 rounded-xl bg-stone-50 text-xs border border-stone-100 hover:border-stone-200 transition"
+                                                        className={`flex items-center justify-between p-2.5 rounded-xl text-xs border transition ${
+                                                            lesson.is_locked
+                                                                ? 'bg-stone-100/70 border-stone-200/70 opacity-75'
+                                                                : 'bg-stone-50 border-stone-100 hover:border-stone-200'
+                                                        }`}
                                                     >
                                                         <div className="flex items-center gap-2 truncate">
-                                                            <span className={`w-2 h-2 rounded-full ${lesson.is_completed ? 'bg-emerald-500' : 'bg-amber-400'}`}></span>
-                                                            <span className="font-medium text-stone-800 truncate">{lesson.title}</span>
+                                                            {lesson.is_locked ? (
+                                                                <svg className="w-3.5 h-3.5 text-stone-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                                                </svg>
+                                                            ) : (
+                                                                <span className={`w-2 h-2 rounded-full shrink-0 ${lesson.is_completed ? 'bg-emerald-500' : 'bg-amber-400'}`}></span>
+                                                            )}
+                                                            <span className={`font-medium truncate ${lesson.is_locked ? 'text-stone-400' : 'text-stone-800'}`}>
+                                                                {lesson.title}
+                                                            </span>
                                                         </div>
 
                                                         <div className="flex items-center gap-2 shrink-0 text-[11px]">
-                                                            {lesson.is_completed ? (
-                                                                <span className="text-emerald-700 font-semibold flex items-center gap-1">
-                                                                    <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                                                                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                                                            {lesson.is_locked ? (
+                                                                <span
+                                                                    aria-disabled="true"
+                                                                    title={t('student.lesson_locked_hint')}
+                                                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-stone-200 text-stone-500 font-medium text-[11px] cursor-not-allowed select-none"
+                                                                >
+                                                                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                                                                     </svg>
-                                                                    {t('student.completed_badge')}
+                                                                    {t('student.lesson_locked')}
                                                                 </span>
                                                             ) : (
-                                                                <span className="text-stone-500">
-                                                                    {t('student.practice_count_badge', { count: lesson.practice_count.toString() })}
-                                                                </span>
-                                                            )}
+                                                                <>
+                                                                    {lesson.is_completed ? (
+                                                                        <span className="text-emerald-700 font-semibold flex items-center gap-1">
+                                                                            <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                                                                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                                                                            </svg>
+                                                                            {t('student.completed_badge')}
+                                                                        </span>
+                                                                    ) : (
+                                                                        <span className="text-stone-500">
+                                                                            {t('student.practice_count_badge', {
+                                                                                count: lesson.practice_count.toString(),
+                                                                                target: practiceTarget.toString(),
+                                                                            })}
+                                                                        </span>
+                                                                    )}
 
-                                                            <Link
-                                                                href={route('student.lesson', [cls.id, lesson.id])}
-                                                                className="px-2.5 py-1 rounded bg-amber-700 hover:bg-amber-800 text-white font-medium text-[11px] shadow-sm transition"
-                                                            >
-                                                                {t('student.enter_lesson')}
-                                                            </Link>
+                                                                    <Link
+                                                                        href={route('student.lesson', [cls.id, lesson.id])}
+                                                                        className="px-2.5 py-1 rounded bg-amber-700 hover:bg-amber-800 text-white font-medium text-[11px] shadow-sm transition"
+                                                                    >
+                                                                        {t('student.enter_lesson')}
+                                                                    </Link>
+                                                                </>
+                                                            )}
                                                         </div>
                                                     </div>
                                                 ))}

@@ -1,9 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import axios from 'axios';
 import { PageProps } from '@/types';
 import { useTranslation } from '@/utils/useTranslation';
 import { toEmbedVideoUrl } from '@/utils/video';
+import RichTextContent from '@/Components/RichTextContent';
+
+const MAX_FEEDBACK_IMAGES = 5;
+const MAX_FEEDBACK_IMAGE_SIZE_BYTES = 3 * 1024 * 1024; // 3 MB
+const ALLOWED_FEEDBACK_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] as const;
+
+interface FeedbackImagePreview {
+    file: File;
+    previewUrl: string;
+}
+
+function formatImageSize(bytes: number): string {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 interface Question {
     id: number;
@@ -101,9 +117,98 @@ export default function LessonPlayer({
 
     // Feedback modal state
     const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
-    const feedbackForm = useForm({
+    const [feedbackImages, setFeedbackImages] = useState<FeedbackImagePreview[]>([]);
+    const [feedbackImageError, setFeedbackImageError] = useState<string | null>(null);
+    const [isFeedbackDragActive, setIsFeedbackDragActive] = useState(false);
+    const feedbackFileInputRef = useRef<HTMLInputElement>(null);
+    const feedbackImagesRef = useRef<FeedbackImagePreview[]>([]);
+    const feedbackForm = useForm<{
+        content: string;
+        images: File[];
+    }>({
         content: '',
+        images: [],
     });
+
+    useEffect(() => {
+        feedbackImagesRef.current = feedbackImages;
+    }, [feedbackImages]);
+
+    useEffect(() => {
+        return () => {
+            feedbackImagesRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+        };
+    }, []);
+
+    const clearFeedbackImages = () => {
+        feedbackImagesRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+        setFeedbackImages([]);
+        feedbackForm.setData('images', []);
+        if (feedbackFileInputRef.current) {
+            feedbackFileInputRef.current.value = '';
+        }
+    };
+
+    const handleAddFeedbackImages = (incomingFiles: FileList | File[]) => {
+        setFeedbackImageError(null);
+        feedbackForm.clearErrors('images');
+
+        const files = Array.from(incomingFiles);
+        if (files.length === 0) return;
+
+        const nextItems = [...feedbackImages];
+        let validationError: string | null = null;
+
+        for (const file of files) {
+            if (!ALLOWED_FEEDBACK_IMAGE_TYPES.includes(file.type as (typeof ALLOWED_FEEDBACK_IMAGE_TYPES)[number])) {
+                validationError = t('student.feedback_images_type_error');
+                continue;
+            }
+            if (file.size > MAX_FEEDBACK_IMAGE_SIZE_BYTES) {
+                validationError = t('student.feedback_images_size_error');
+                continue;
+            }
+            if (nextItems.length >= MAX_FEEDBACK_IMAGES) {
+                validationError = t('student.feedback_images_max_error');
+                break;
+            }
+            nextItems.push({
+                file,
+                previewUrl: URL.createObjectURL(file),
+            });
+        }
+
+        if (validationError) {
+            setFeedbackImageError(validationError);
+        }
+
+        setFeedbackImages(nextItems);
+        feedbackForm.setData('images', nextItems.map((item) => item.file));
+
+        if (feedbackFileInputRef.current) {
+            feedbackFileInputRef.current.value = '';
+        }
+    };
+
+    const handleRemoveFeedbackImage = (index: number) => {
+        const target = feedbackImages[index];
+        if (target) {
+            URL.revokeObjectURL(target.previewUrl);
+        }
+        const remaining = feedbackImages.filter((_, idx) => idx !== index);
+        setFeedbackImages(remaining);
+        feedbackForm.setData('images', remaining.map((item) => item.file));
+        setFeedbackImageError(null);
+        feedbackForm.clearErrors('images');
+    };
+
+    const serverFeedbackImageErrors = Array.from(
+        new Set(
+            Object.entries(feedbackForm.errors as Record<string, string | undefined>)
+                .filter(([key, value]) => Boolean(value) && (key === 'images' || key.startsWith('images.')))
+                .map(([, value]) => value as string)
+        )
+    );
 
     // Step 1: Complete reading
     const readingForm = useForm({});
@@ -168,9 +273,12 @@ export default function LessonPlayer({
     const handleSubmitFeedback = (e: React.FormEvent) => {
         e.preventDefault();
         feedbackForm.post(route('student.feedback.submit', [classItem.id, lesson.id]), {
+            forceFormData: true,
             onSuccess: () => {
                 setIsFeedbackModalOpen(false);
                 feedbackForm.reset();
+                clearFeedbackImages();
+                setFeedbackImageError(null);
             },
         });
     };
@@ -222,13 +330,12 @@ export default function LessonPlayer({
                         {/* Step 1: Self-Study */}
                         <button
                             onClick={() => setActiveStep(1)}
-                            className={`p-3 rounded-2xl text-center border transition flex flex-col items-center justify-center ${
-                                activeStep === 1
+                            className={`p-3 rounded-2xl text-center border transition flex flex-col items-center justify-center ${activeStep === 1
                                     ? 'bg-amber-50 border-amber-500 text-amber-900 font-bold shadow-sm'
                                     : progress.reading_completed
-                                    ? 'bg-stone-50 border-emerald-300 text-emerald-800'
-                                    : 'bg-stone-50 border-stone-200 text-stone-500'
-                            }`}
+                                        ? 'bg-stone-50 border-emerald-300 text-emerald-800'
+                                        : 'bg-stone-50 border-stone-200 text-stone-500'
+                                }`}
                         >
                             <span className="text-[10px] uppercase font-semibold">{t('student.step_1')}</span>
                             <span className="text-xs sm:text-sm truncate w-full font-serif font-bold">{t('student.step_1_title')}</span>
@@ -241,15 +348,14 @@ export default function LessonPlayer({
                         <button
                             onClick={() => progress.reading_completed && setActiveStep(2)}
                             disabled={!progress.reading_completed}
-                            className={`p-3 rounded-2xl text-center border transition flex flex-col items-center justify-center ${
-                                activeStep === 2
+                            className={`p-3 rounded-2xl text-center border transition flex flex-col items-center justify-center ${activeStep === 2
                                     ? 'bg-amber-50 border-amber-500 text-amber-900 font-bold shadow-sm'
                                     : progress.video_completed
-                                    ? 'bg-stone-50 border-emerald-300 text-emerald-800'
-                                    : progress.reading_completed
-                                    ? 'bg-stone-50 border-amber-300 text-amber-800'
-                                    : 'bg-stone-100 border-stone-200 text-stone-400 opacity-60 cursor-not-allowed'
-                            }`}
+                                        ? 'bg-stone-50 border-emerald-300 text-emerald-800'
+                                        : progress.reading_completed
+                                            ? 'bg-stone-50 border-amber-300 text-amber-800'
+                                            : 'bg-stone-100 border-stone-200 text-stone-400 opacity-60 cursor-not-allowed'
+                                }`}
                         >
                             <span className="text-[10px] uppercase font-semibold">{t('student.step_2')}</span>
                             <span className="text-xs sm:text-sm truncate w-full font-serif font-bold">{t('student.step_2_title')}</span>
@@ -262,15 +368,14 @@ export default function LessonPlayer({
                         <button
                             onClick={() => progress.video_completed && setActiveStep(3)}
                             disabled={!progress.video_completed}
-                            className={`p-3 rounded-2xl text-center border transition flex flex-col items-center justify-center ${
-                                activeStep === 3
+                            className={`p-3 rounded-2xl text-center border transition flex flex-col items-center justify-center ${activeStep === 3
                                     ? 'bg-amber-50 border-amber-500 text-amber-900 font-bold shadow-sm'
                                     : progress.practice_completed
-                                    ? 'bg-stone-50 border-emerald-300 text-emerald-800'
-                                    : progress.video_completed
-                                    ? 'bg-stone-50 border-amber-300 text-amber-800'
-                                    : 'bg-stone-100 border-stone-200 text-stone-400 opacity-60 cursor-not-allowed'
-                            }`}
+                                        ? 'bg-stone-50 border-emerald-300 text-emerald-800'
+                                        : progress.video_completed
+                                            ? 'bg-stone-50 border-amber-300 text-amber-800'
+                                            : 'bg-stone-100 border-stone-200 text-stone-400 opacity-60 cursor-not-allowed'
+                                }`}
                         >
                             <span className="text-[10px] uppercase font-semibold">{t('student.step_3')}</span>
                             <span className="text-xs sm:text-sm truncate w-full font-serif font-bold">{t('student.step_3_title', { target: practiceTarget.toString() })}</span>
@@ -402,11 +507,10 @@ export default function LessonPlayer({
                                             key={idx}
                                             type="button"
                                             onClick={() => setActiveVideoIndex(idx)}
-                                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition border ${
-                                                activeVideoIndex === idx
+                                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition border ${activeVideoIndex === idx
                                                     ? 'bg-amber-700 text-white border-amber-800 shadow-sm'
                                                     : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'
-                                            }`}
+                                                }`}
                                         >
                                             {t('student.video_part_label', {
                                                 number: (idx + 1).toString(),
@@ -546,15 +650,14 @@ export default function LessonPlayer({
                                 return (
                                     <div
                                         key={q.id}
-                                        className={`p-6 rounded-2xl border transition space-y-4 ${
-                                            result
+                                        className={`p-6 rounded-2xl border transition space-y-4 ${result
                                                 ? isEssay
                                                     ? 'bg-teal-50/40 border-teal-300'
                                                     : result.is_correct
-                                                    ? 'bg-emerald-50/40 border-emerald-300'
-                                                    : 'bg-red-50/40 border-red-300'
+                                                        ? 'bg-emerald-50/40 border-emerald-300'
+                                                        : 'bg-red-50/40 border-red-300'
                                                 : 'bg-stone-50/60 border-stone-200'
-                                        }`}
+                                            }`}
                                     >
                                         <div className="flex items-start justify-between gap-4">
                                             <div className="font-medium text-stone-900 text-sm">
@@ -582,19 +685,18 @@ export default function LessonPlayer({
 
                                             {result && (
                                                 <span
-                                                    className={`px-2.5 py-0.5 rounded-full text-xs font-bold shrink-0 ${
-                                                        isEssay
+                                                    className={`px-2.5 py-0.5 rounded-full text-xs font-bold shrink-0 ${isEssay
                                                             ? 'bg-teal-100 text-teal-800 border border-teal-200'
                                                             : result.is_correct
-                                                            ? 'bg-emerald-100 text-emerald-800'
-                                                            : 'bg-red-100 text-red-800'
-                                                    }`}
+                                                                ? 'bg-emerald-100 text-emerald-800'
+                                                                : 'bg-red-100 text-red-800'
+                                                        }`}
                                                 >
                                                     {isEssay
                                                         ? t('student.essay_submitted_badge')
                                                         : result.is_correct
-                                                        ? t('student.correct_badge')
-                                                        : t('student.incorrect_badge')}
+                                                            ? t('student.correct_badge')
+                                                            : t('student.incorrect_badge')}
                                                 </span>
                                             )}
                                         </div>
@@ -643,9 +745,7 @@ export default function LessonPlayer({
                                                             <div className="font-semibold text-amber-900">
                                                                 {t('student.essay_sample_guide')}
                                                             </div>
-                                                            <p className="text-stone-700 italic whitespace-pre-line leading-relaxed">
-                                                                {result.explanation}
-                                                            </p>
+                                                            <RichTextContent content={result.explanation} className="text-stone-700 leading-[2]" />
                                                         </div>
                                                     )}
                                                 </div>
@@ -653,7 +753,7 @@ export default function LessonPlayer({
                                         ) : (
                                             /* Multiple Choice Options */
                                             <>
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
                                                     {(['A', 'B', 'C', 'D'] as const).map((opt) => {
                                                         const text = opt === 'A' ? q.option_a : opt === 'B' ? q.option_b : opt === 'C' ? q.option_c : q.option_d;
                                                         const isSelected = currentChosen === opt;
@@ -661,13 +761,11 @@ export default function LessonPlayer({
                                                         return (
                                                             <label
                                                                 key={opt}
-                                                                className={`p-3 rounded-xl border flex items-center gap-3 transition ${
-                                                                    result ? 'cursor-default' : 'cursor-pointer'
-                                                                } ${
-                                                                    isSelected
+                                                                className={`p-3 rounded-xl border flex items-center gap-3 transition ${result ? 'cursor-default' : 'cursor-pointer'
+                                                                    } ${isSelected
                                                                         ? 'bg-amber-100/70 border-amber-500 font-semibold text-amber-950 shadow-sm'
                                                                         : 'bg-white border-stone-200 hover:border-stone-300 text-stone-700'
-                                                                }`}
+                                                                    }`}
                                                             >
                                                                 <input
                                                                     type="radio"
@@ -705,10 +803,12 @@ export default function LessonPlayer({
                                                             <span>{t('student.correct_answer_label')} <strong className="text-emerald-700 font-bold">{result.correct_option}</strong></span>
                                                         </div>
                                                         {result.explanation && (
-                                                            <p className="text-stone-700 text-xs italic">
-                                                                <span className="font-semibold text-amber-900 not-italic mr-1">{t('student.explanation_label')}</span>
-                                                                {result.explanation}
-                                                            </p>
+                                                            <div className="space-y-1 pt-1.5 border-t border-stone-100">
+                                                                <div className="font-semibold text-amber-900 text-xs mb-4">
+                                                                    {t('student.explanation_label')}
+                                                                </div>
+                                                                <RichTextContent content={result.explanation} size="sm" className="text-stone-700" />
+                                                            </div>
                                                         )}
                                                     </div>
                                                 )}
@@ -744,12 +844,17 @@ export default function LessonPlayer({
             {/* Student Feedback Modal */}
             {isFeedbackModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                    <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-4 text-xs">
+                    <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-4 text-xs">
                         <div className="flex items-center justify-between border-b pb-3">
                             <h3 className="font-serif font-bold text-base text-stone-900">
                                 {t('student.feedback_modal_title')}
                             </h3>
-                            <button onClick={() => setIsFeedbackModalOpen(false)} className="text-stone-400 hover:text-stone-600">
+                            <button
+                                type="button"
+                                aria-label={t('student.cancel')}
+                                onClick={() => setIsFeedbackModalOpen(false)}
+                                className="text-stone-400 hover:text-stone-600"
+                            >
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                                 </svg>
@@ -761,14 +866,126 @@ export default function LessonPlayer({
                                 {t('student.feedback_modal_desc')}
                             </p>
 
-                            <textarea
-                                rows={5}
-                                placeholder={t('student.feedback_placeholder')}
-                                value={feedbackForm.data.content}
-                                onChange={(e) => feedbackForm.setData('content', e.target.value)}
-                                className="w-full rounded-xl border-stone-300 text-xs focus:ring-amber-500 focus:border-amber-500"
-                                required
-                            />
+                            <div>
+                                <textarea
+                                    rows={5}
+                                    placeholder={t('student.feedback_placeholder')}
+                                    value={feedbackForm.data.content}
+                                    onChange={(e) => feedbackForm.setData('content', e.target.value)}
+                                    className="w-full rounded-xl border-stone-300 text-xs focus:ring-amber-500 focus:border-amber-500"
+                                    required
+                                />
+                                {feedbackForm.errors.content && (
+                                    <p className="mt-1 text-[11px] text-red-600 font-medium">
+                                        {feedbackForm.errors.content}
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* Image Attachments (Max 5 images, 3MB each, images only) */}
+                            <div className="space-y-2.5">
+                                <div className="flex items-center justify-between gap-2">
+                                    <label className="font-semibold text-stone-700">
+                                        {t('student.feedback_images_label')}
+                                    </label>
+                                    <span className={`text-[11px] font-medium ${feedbackImages.length >= MAX_FEEDBACK_IMAGES ? 'text-amber-700' : 'text-stone-500'
+                                        }`}>
+                                        {t('student.feedback_images_count', {
+                                            count: String(feedbackImages.length),
+                                            max: String(MAX_FEEDBACK_IMAGES),
+                                        })}
+                                    </span>
+                                </div>
+
+                                <div
+                                    onDragOver={(e) => {
+                                        e.preventDefault();
+                                        if (feedbackImages.length < MAX_FEEDBACK_IMAGES) {
+                                            setIsFeedbackDragActive(true);
+                                        }
+                                    }}
+                                    onDragLeave={() => setIsFeedbackDragActive(false)}
+                                    onDrop={(e) => {
+                                        e.preventDefault();
+                                        setIsFeedbackDragActive(false);
+                                        if (feedbackImages.length >= MAX_FEEDBACK_IMAGES) {
+                                            setFeedbackImageError(t('student.feedback_images_max_error'));
+                                            return;
+                                        }
+                                        if (e.dataTransfer.files) {
+                                            handleAddFeedbackImages(e.dataTransfer.files);
+                                        }
+                                    }}
+                                    onClick={() => {
+                                        if (feedbackImages.length < MAX_FEEDBACK_IMAGES) {
+                                            feedbackFileInputRef.current?.click();
+                                        }
+                                    }}
+                                    className={`border-2 border-dashed rounded-xl p-4 text-center transition ${feedbackImages.length >= MAX_FEEDBACK_IMAGES
+                                            ? 'border-stone-200 bg-stone-50 text-stone-400 cursor-not-allowed'
+                                            : isFeedbackDragActive
+                                                ? 'border-amber-500 bg-amber-50/70 text-amber-900 cursor-pointer'
+                                                : 'border-stone-300 bg-stone-50/40 hover:border-amber-400 hover:bg-amber-50/30 text-stone-600 cursor-pointer'
+                                        }`}
+                                >
+                                    <input
+                                        ref={feedbackFileInputRef}
+                                        type="file"
+                                        multiple
+                                        accept="image/jpeg,image/png,image/webp,image/gif"
+                                        disabled={feedbackImages.length >= MAX_FEEDBACK_IMAGES}
+                                        onChange={(e) => e.target.files && handleAddFeedbackImages(e.target.files)}
+                                        className="hidden"
+                                    />
+                                    <div className="flex flex-col items-center gap-1">
+                                        <svg className="w-6 h-6 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                        <span className="font-medium text-stone-700">
+                                            {t('student.feedback_images_upload_cta')}
+                                        </span>
+                                        <span className="text-[11px] text-stone-500">
+                                            {t('student.feedback_images_hint', { max: '5', size: '3' })}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {(feedbackImageError || serverFeedbackImageErrors.length > 0) && (
+                                    <div className="rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-[11px] text-red-700 space-y-0.5">
+                                        {feedbackImageError && <p>{feedbackImageError}</p>}
+                                        {serverFeedbackImageErrors.map((err, idx) => (
+                                            <p key={idx}>{err}</p>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {feedbackImages.length > 0 && (
+                                    <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                                        {feedbackImages.map((item, idx) => (
+                                            <div key={`${item.file.name}-${item.file.lastModified}-${idx}`} className="relative group">
+                                                <img
+                                                    src={item.previewUrl}
+                                                    alt={item.file.name}
+                                                    className="aspect-square w-full object-cover rounded-xl border border-stone-200"
+                                                />
+                                                <button
+                                                    type="button"
+                                                    aria-label={t('student.feedback_images_remove')}
+                                                    onClick={() => handleRemoveFeedbackImage(idx)}
+                                                    className="absolute top-1 right-1 w-5 h-5 rounded-full bg-stone-900/80 hover:bg-red-600 text-white flex items-center justify-center shadow transition"
+                                                >
+                                                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
+                                                    </svg>
+                                                </button>
+                                                <div className="text-[10px] text-stone-500 text-center truncate mt-0.5">
+                                                    {formatImageSize(item.file.size)}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
 
                             <div className="flex justify-end gap-2 pt-2 border-t">
                                 <button
@@ -781,7 +998,7 @@ export default function LessonPlayer({
                                 <button
                                     type="submit"
                                     disabled={feedbackForm.processing}
-                                    className="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-medium shadow"
+                                    className="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-medium shadow disabled:opacity-50"
                                 >
                                     {t('student.send_feedback')}
                                 </button>

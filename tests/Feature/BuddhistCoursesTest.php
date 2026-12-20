@@ -5,12 +5,15 @@ namespace Tests\Feature;
 use App\Models\Course;
 use App\Models\CourseClass;
 use App\Models\Lesson;
+use App\Models\MaterialFeedback;
 use App\Models\Question;
 use App\Models\StudentExamAttempt;
 use App\Models\StudentProgress;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
@@ -211,6 +214,104 @@ class BuddhistCoursesTest extends TestCase
             'content' => 'Typo in section 2 regarding 52 mental factors.',
             'status' => 'pending',
         ]);
+    }
+
+    public function test_student_can_submit_feedback_with_up_to_five_valid_images_and_admin_can_view_them(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->student);
+
+        $images = [
+            UploadedFile::fake()->image('issue-1.jpg', 200, 200),
+            UploadedFile::fake()->image('issue-2.png', 200, 200),
+            UploadedFile::fake()->image('issue-3.webp', 200, 200),
+            UploadedFile::fake()->image('issue-4.gif', 200, 200),
+            UploadedFile::fake()->image('issue-5.jpeg', 200, 200),
+        ];
+
+        $response = $this->post(route('student.feedback.submit', [$this->class->id, $this->lesson->id]), [
+            'content' => 'Screenshots showing typos across pages.',
+            'images' => $images,
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHasNoErrors();
+
+        $feedback = MaterialFeedback::where('lesson_id', $this->lesson->id)
+            ->where('user_id', $this->student->id)
+            ->latest()
+            ->firstOrFail();
+
+        $this->assertIsArray($feedback->images);
+        $this->assertCount(5, $feedback->images);
+        foreach ($feedback->images as $path) {
+            Storage::disk('public')->assertExists($path);
+        }
+
+        $this->actingAs($this->admin);
+        $adminResponse = $this->get(route('admin.materials.index'));
+        $adminResponse->assertStatus(200);
+        $adminResponse->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Admin/Materials/Index')
+            ->has('feedbacks.0.image_urls', 5)
+        );
+    }
+
+    public function test_student_feedback_rejects_more_than_five_images(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->student);
+
+        $images = [];
+        for ($i = 1; $i <= 6; $i++) {
+            $images[] = UploadedFile::fake()->image("issue-{$i}.jpg", 100, 100);
+        }
+
+        $response = $this->post(route('student.feedback.submit', [$this->class->id, $this->lesson->id]), [
+            'content' => 'Submitting too many images at once.',
+            'images' => $images,
+        ]);
+
+        $response->assertSessionHasErrors(['images']);
+        $this->assertDatabaseCount('material_feedbacks', 0);
+    }
+
+    public function test_student_feedback_rejects_image_larger_than_3mb(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->student);
+
+        $oversizedImage = UploadedFile::fake()->image('large-image.jpg')->size(3073);
+
+        $response = $this->post(route('student.feedback.submit', [$this->class->id, $this->lesson->id]), [
+            'content' => 'Submitting an image over 3MB.',
+            'images' => [$oversizedImage],
+        ]);
+
+        $response->assertSessionHasErrors(['images.0']);
+        $this->assertDatabaseCount('material_feedbacks', 0);
+    }
+
+    public function test_student_feedback_rejects_non_image_documents(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->student);
+
+        $pdf = UploadedFile::fake()->create('document.pdf', 100, 'application/pdf');
+        $response = $this->post(route('student.feedback.submit', [$this->class->id, $this->lesson->id]), [
+            'content' => 'Attempting to attach a PDF document.',
+            'images' => [$pdf],
+        ]);
+        $response->assertSessionHasErrors(['images.0']);
+
+        $txt = UploadedFile::fake()->create('notes.txt', 20, 'text/plain');
+        $response = $this->post(route('student.feedback.submit', [$this->class->id, $this->lesson->id]), [
+            'content' => 'Attempting to attach a TXT document.',
+            'images' => [$txt],
+        ]);
+        $response->assertSessionHasErrors(['images.0']);
+
+        $this->assertDatabaseCount('material_feedbacks', 0);
     }
 
     public function test_strict_learning_pipeline_progression_and_class_final_exam(): void

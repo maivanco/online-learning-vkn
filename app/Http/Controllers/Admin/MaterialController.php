@@ -94,6 +94,7 @@ class MaterialController extends Controller
             ->map(fn ($fb) => [
                 'id' => $fb->id,
                 'content' => $fb->content,
+                'image_urls' => $fb->image_urls,
                 'status' => $fb->status,
                 'admin_notes' => $fb->admin_notes,
                 'created_at' => $fb->created_at->format('Y-m-d H:i'),

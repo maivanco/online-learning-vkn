@@ -204,6 +204,16 @@ class QuestionBankController extends Controller
 
         $validated = $request->validate($rules);
 
+        if ($this->isRichTextEmpty($validated['question_text'])) {
+            return back()->withErrors([
+                'question_text' => __('validation.required', ['attribute' => 'question text']),
+            ]);
+        }
+
+        if (array_key_exists('explanation', $validated) && $this->isRichTextEmpty($validated['explanation'])) {
+            $validated['explanation'] = null;
+        }
+
         if ($questionType === Question::TYPE_ESSAY) {
             $validated['option_a'] = null;
             $validated['option_b'] = null;
@@ -234,6 +244,7 @@ class QuestionBankController extends Controller
             'question_type' => 'nullable|in:quiz,essay',
             'question_text' => 'required|string',
             'type' => 'required|in:practice,exam,both',
+            'explanation' => 'nullable|string',
         ];
 
         if ($questionType === Question::TYPE_ESSAY) {
@@ -242,17 +253,25 @@ class QuestionBankController extends Controller
             $rules['option_c'] = 'nullable|string';
             $rules['option_d'] = 'nullable|string';
             $rules['correct_option'] = 'nullable|string';
-            $rules['explanation'] = 'nullable|string';
         } else {
             $rules['option_a'] = 'required|string';
             $rules['option_b'] = 'required|string';
             $rules['option_c'] = 'required|string';
             $rules['option_d'] = 'required|string';
             $rules['correct_option'] = 'required|in:A,B,C,D';
-            $rules['explanation'] = 'required|string';
         }
 
         $validated = $request->validate($rules);
+
+        if ($this->isRichTextEmpty($validated['question_text'])) {
+            return back()->withErrors([
+                'question_text' => __('validation.required', ['attribute' => 'question text']),
+            ]);
+        }
+
+        if (array_key_exists('explanation', $validated) && $this->isRichTextEmpty($validated['explanation'])) {
+            $validated['explanation'] = null;
+        }
 
         if ($questionType === Question::TYPE_ESSAY) {
             $validated['option_a'] = null;
@@ -291,5 +310,23 @@ class QuestionBankController extends Controller
         $count = Question::whereIn('id', $validated['ids'])->delete();
 
         return back()->with('success', __('questions.bulk_delete_success', ['count' => $count]));
+    }
+
+    /**
+     * Determine whether a rich-text HTML string contains no meaningful text or image content.
+     */
+    private function isRichTextEmpty(?string $html): bool
+    {
+        if ($html === null) {
+            return true;
+        }
+
+        if (str_contains($html, '<img')) {
+            return false;
+        }
+
+        $plainText = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim(str_replace("\u{00A0}", ' ', $plainText)) === '';
     }
 }

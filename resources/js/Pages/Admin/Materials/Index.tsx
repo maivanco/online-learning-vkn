@@ -43,6 +43,7 @@ function slugify(text: string): string {
 interface FeedbackItem {
     id: number;
     content: string;
+    image_urls?: string[];
     status: 'pending' | 'reviewed' | 'resolved';
     admin_notes: string | null;
     created_at: string;
@@ -559,6 +560,33 @@ export default function MaterialsIndex({ auth, courses, activeCourse, lessons, f
                                         <div className="bg-white p-3 rounded-lg border border-gray-200 text-gray-800 text-xs italic">
                                             "{fb.content}"
                                         </div>
+
+                                        {fb.image_urls && fb.image_urls.length > 0 && (
+                                            <div className="mt-2.5 space-y-1.5">
+                                                <div className="text-[11px] font-medium text-gray-600">
+                                                    {t('materials.feedback_attached_images', { count: fb.image_urls.length.toString() })}
+                                                </div>
+                                                <div className="flex flex-wrap gap-2">
+                                                    {fb.image_urls.map((url, idx) => (
+                                                        <a
+                                                            key={idx}
+                                                            href={url}
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                            title={t('materials.feedback_view_image', { number: String(idx + 1) })}
+                                                            className="block"
+                                                        >
+                                                            <img
+                                                                src={url}
+                                                                alt={t('materials.feedback_view_image', { number: String(idx + 1) })}
+                                                                className="w-20 h-20 object-cover rounded-lg border border-gray-200 hover:border-amber-400 transition"
+                                                                loading="lazy"
+                                                            />
+                                                        </a>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        )}
 
                                         <div className="mt-3 flex items-center justify-between">
                                             <span className="text-[11px] text-gray-400">

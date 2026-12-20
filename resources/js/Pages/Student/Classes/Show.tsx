@@ -13,6 +13,7 @@ interface LessonItem {
     practice_count: number;
     practice_completed: boolean;
     is_completed: boolean;
+    is_locked: boolean;
 }
 
 interface StudentClassItem {
@@ -257,19 +258,29 @@ export default function StudentClassShow({ auth, classItem, comments = [], pract
                                 {classItem.lessons.map((lesson) => (
                                     <div
                                         key={lesson.id}
-                                        className="p-3 rounded-2xl bg-stone-50 border border-stone-100 hover:border-stone-200 transition space-y-2"
+                                        className={`p-3 rounded-2xl border transition space-y-2 ${
+                                            lesson.is_locked
+                                                ? 'bg-stone-100/70 border-stone-200/70 opacity-75'
+                                                : 'bg-stone-50 border-stone-100 hover:border-stone-200'
+                                        }`}
                                     >
                                         <div className="flex items-start justify-between gap-2">
                                             <div className="flex items-center gap-2 truncate">
-                                                <span className={`w-2 h-2 rounded-full shrink-0 ${
-                                                    lesson.is_completed ? 'bg-emerald-500' : 'bg-amber-400'
-                                                }`} />
-                                                <span className="font-medium text-xs text-stone-800 truncate">
+                                                {lesson.is_locked ? (
+                                                    <svg className="w-3.5 h-3.5 text-stone-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                                    </svg>
+                                                ) : (
+                                                    <span className={`w-2 h-2 rounded-full shrink-0 ${
+                                                        lesson.is_completed ? 'bg-emerald-500' : 'bg-amber-400'
+                                                    }`} />
+                                                )}
+                                                <span className={`font-medium text-xs truncate ${lesson.is_locked ? 'text-stone-400' : 'text-stone-800'}`}>
                                                     {lesson.title}
                                                 </span>
                                             </div>
 
-                                            {lesson.is_completed && (
+                                            {!lesson.is_locked && lesson.is_completed && (
                                                 <span className="text-emerald-700 font-semibold text-[10px] flex items-center gap-0.5 shrink-0">
                                                     ✓ {t('student.completed_badge')}
                                                 </span>
@@ -277,16 +288,39 @@ export default function StudentClassShow({ auth, classItem, comments = [], pract
                                         </div>
 
                                         <div className="flex items-center justify-between pt-1 text-[11px] text-stone-500">
-                                            <span>
-                                                {t('student.practice_count_badge', { count: lesson.practice_count.toString() })}
-                                            </span>
+                                            {lesson.is_locked ? (
+                                                <>
+                                                    <span className="text-stone-400">
+                                                        {t('student.lesson_locked_hint')}
+                                                    </span>
+                                                    <span
+                                                        aria-disabled="true"
+                                                        title={t('student.lesson_locked_hint')}
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-200 text-stone-500 font-medium text-[11px] cursor-not-allowed select-none shrink-0"
+                                                    >
+                                                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                                        </svg>
+                                                        {t('student.lesson_locked')}
+                                                    </span>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <span>
+                                                        {t('student.practice_count_badge', {
+                                                            count: lesson.practice_count.toString(),
+                                                            target: practiceTarget.toString(),
+                                                        })}
+                                                    </span>
 
-                                            <Link
-                                                href={route('student.lesson', [classItem.id, lesson.id])}
-                                                className="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-medium text-[11px] transition shadow-2xs"
-                                            >
-                                                {t('student.enter_lesson')}
-                                            </Link>
+                                                    <Link
+                                                        href={route('student.lesson', [classItem.id, lesson.id])}
+                                                        className="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-medium text-[11px] transition shadow-2xs"
+                                                    >
+                                                        {t('student.enter_lesson')}
+                                                    </Link>
+                                                </>
+                                            )}
                                         </div>
                                     </div>
                                 ))}

@@ -862,4 +862,109 @@ class QuestionBankTest extends TestCase
         $response->assertRedirect(route('student.dashboard'));
         $this->assertDatabaseHas('questions', ['id' => $q->id]);
     }
+
+    public function test_admin_can_store_and_update_rich_text_explanation(): void
+    {
+        $this->actingAs($this->admin);
+
+        $initialExplanation = '<p><strong>Canonical reference:</strong> Mangala Sutta</p><ul><li>Verse 1</li></ul>';
+
+        $storeResponse = $this->post(route('admin.questions.store'), [
+            'course_id' => $this->course->id,
+            'lesson_id' => $this->lesson1->id,
+            'question_type' => Question::TYPE_QUIZ,
+            'question_text' => '<p>What is the first blessing?</p>',
+            'option_a' => 'Avoiding fools',
+            'option_b' => 'Wealth',
+            'option_c' => 'Fame',
+            'option_d' => 'Comfort',
+            'correct_option' => 'A',
+            'explanation' => $initialExplanation,
+            'type' => 'both',
+        ]);
+
+        $storeResponse->assertRedirect();
+        $storeResponse->assertSessionHasNoErrors();
+
+        $question = Question::where('correct_option', 'A')
+            ->where('option_a', 'Avoiding fools')
+            ->firstOrFail();
+
+        $this->assertSame($initialExplanation, $question->explanation);
+
+        $indexResponse = $this->get(route('admin.questions.index', [
+            'course_id' => $this->course->id,
+            'lesson_id' => $this->lesson1->id,
+        ]));
+
+        $indexResponse->assertStatus(200);
+        $indexResponse->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Questions/Index')
+            ->where('questions.0.explanation', $initialExplanation)
+        );
+
+        $updatedExplanation = '<p>Updated reference</p><img src="/storage/media/example.png" alt="Diagram">';
+
+        $updateResponse = $this->put(route('admin.questions.update', $question->id), [
+            'lesson_id' => $this->lesson1->id,
+            'question_type' => Question::TYPE_QUIZ,
+            'question_text' => '<p>What is the first blessing?</p>',
+            'option_a' => 'Avoiding fools',
+            'option_b' => 'Wealth',
+            'option_c' => 'Fame',
+            'option_d' => 'Comfort',
+            'correct_option' => 'A',
+            'explanation' => $updatedExplanation,
+            'type' => 'both',
+        ]);
+
+        $updateResponse->assertRedirect();
+        $updateResponse->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('questions', [
+            'id' => $question->id,
+            'explanation' => $updatedExplanation,
+        ]);
+    }
+
+    public function test_empty_rich_text_explanation_is_normalized_to_null(): void
+    {
+        $this->actingAs($this->admin);
+
+        $storeResponse = $this->post(route('admin.questions.store'), [
+            'course_id' => $this->course->id,
+            'lesson_id' => $this->lesson1->id,
+            'question_type' => Question::TYPE_QUIZ,
+            'question_text' => '<p>Empty explanation store test</p>',
+            'option_a' => 'Option A',
+            'option_b' => 'Option B',
+            'option_c' => 'Option C',
+            'option_d' => 'Option D',
+            'correct_option' => 'A',
+            'explanation' => '<p></p>',
+            'type' => 'both',
+        ]);
+
+        $storeResponse->assertRedirect();
+        $storeResponse->assertSessionHasNoErrors();
+
+        $question = Question::where('question_text', '<p>Empty explanation store test</p>')->firstOrFail();
+        $this->assertNull($question->explanation);
+
+        $updateResponse = $this->put(route('admin.questions.update', $question->id), [
+            'lesson_id' => $this->lesson1->id,
+            'question_type' => Question::TYPE_QUIZ,
+            'question_text' => '<p>Empty explanation store test</p>',
+            'option_a' => 'Option A',
+            'option_b' => 'Option B',
+            'option_c' => 'Option C',
+            'option_d' => 'Option D',
+            'correct_option' => 'A',
+            'explanation' => '<p>&nbsp;</p>',
+            'type' => 'both',
+        ]);
+
+        $updateResponse->assertRedirect();
+        $updateResponse->assertSessionHasNoErrors();
+        $this->assertNull($question->fresh()?->explanation);
+    }
 }

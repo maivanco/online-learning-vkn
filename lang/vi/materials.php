@@ -31,6 +31,8 @@ return [
     'feedbacks_subheading' => 'Phản hồi do học viên gửi qua nút phản hồi bên dưới mỗi bài đọc.',
     'no_feedbacks' => 'Chưa có báo cáo phản hồi nào.',
     'feedback_material' => 'Học liệu: :title • :course',
+    'feedback_attached_images' => 'Hình ảnh đính kèm (:count):',
+    'feedback_view_image' => 'Xem hình ảnh đính kèm :number',
     'instructor_note' => 'Ghi chú của giáo thọ: :note',
     'btn_mark_resolved' => 'Đã xử lý',
     'btn_mark_reviewed' => 'Đã xem',

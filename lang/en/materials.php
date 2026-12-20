@@ -31,6 +31,8 @@ return [
     'feedbacks_subheading' => 'Feedbacks submitted by students using the feedback button located beneath each reading document.',
     'no_feedbacks' => 'No material feedback reports submitted yet.',
     'feedback_material' => 'Material: :title • :course',
+    'feedback_attached_images' => 'Attached images (:count):',
+    'feedback_view_image' => 'View attached image :number',
     'instructor_note' => 'Instructor note: :note',
     'btn_mark_resolved' => 'Mark Resolved',
     'btn_mark_reviewed' => 'Mark Reviewed',

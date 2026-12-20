@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/react';
 import axios from 'axios';
 import { PageProps } from '@/types';
 import { useTranslation } from '@/utils/useTranslation';
+import RichTextContent from '@/Components/RichTextContent';
 
 interface ExamQuestion {
     id: number;
@@ -653,10 +654,12 @@ export default function ClassExam({
                                                     </span>
                                                 </div>
                                                 {q.explanation && (
-                                                    <p className="text-stone-700 italic pt-1 border-t border-stone-200/60 leading-relaxed">
-                                                        <span className="font-semibold text-amber-900 not-italic mr-1">{t('student.explanation_label')}</span>
-                                                        {q.explanation}
-                                                    </p>
+                                                    <div className="pt-2 border-t border-stone-200/60 space-y-1">
+                                                        <div className="font-semibold text-amber-900 text-xs">
+                                                            {t('student.explanation_label')}
+                                                        </div>
+                                                        <RichTextContent content={q.explanation} size="sm" className="text-stone-700" />
+                                                    </div>
                                                 )}
                                             </div>
                                         )}
@@ -781,9 +784,7 @@ export default function ClassExam({
                                                         <span className="font-semibold text-amber-900 block">
                                                             {t('student.essay_sample_guide')}
                                                         </span>
-                                                        <p className="italic text-stone-700 leading-relaxed">
-                                                            {q.explanation}
-                                                        </p>
+                                                        <RichTextContent content={q.explanation} className="text-stone-700" />
                                                     </div>
                                                 )}
                                             </div>

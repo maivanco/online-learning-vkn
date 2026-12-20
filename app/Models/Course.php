@@ -83,7 +83,9 @@ class Course extends Model
      */
     public function lessons(): HasMany
     {
-        return $this->hasMany(Lesson::class, 'course_id')->orderBy('order', 'asc');
+        return $this->hasMany(Lesson::class, 'course_id')
+            ->orderBy('order', 'asc')
+            ->orderBy('id', 'asc');
     }
 
     /**
