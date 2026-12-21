@@ -32,6 +32,7 @@
    - Use Tailwind CSS strictly. Do not create custom CSS classes unless absolutely necessary (if so, put in `resources/sass/app.scss`).
    - Use the `cn()` utility (`clsx` + `tailwind-merge`) from `resources/js/utils` for composing dynamic Tailwind class strings.
    - Components should follow a Shadcn UI-like pattern where applicable (in `resources/js/Components/ui/`).
+   - **Typography**: The project uses **Google Sans Flex** globally via `font-sans` on `html`/`body` (loaded in `resources/views/app.blade.php` and configured in `tailwind.config.js`). Do **not** apply `font-serif` or `prose-headings:font-serif` to headings (`h1`–`h6`) or UI components—all headings must inherit the body font. Reserve `font-mono` for codes, IDs, and technical badges; dedicated print fonts are allowed only on standalone printable views such as `Certificate.tsx`.
 
 3. **WYSIWYG & Rich Text Content Standard**:
    - For all formatted text, rich description, and content-authoring inputs (such as Courses Catalog descriptions, Lesson reading materials, announcements, or articles), AI agents **MUST** use the shared `RichTextEditor` component (`@/Components/RichTextEditor`) based on TipTap instead of raw `<textarea>`.

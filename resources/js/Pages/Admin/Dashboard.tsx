@@ -105,7 +105,7 @@ export default function Dashboard({ auth, classes, stats, courses, flash }: Dash
                         <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-2">
                             {t('classes.badge_courses')}
                         </div>
-                        <h1 className="text-2xl font-serif font-bold text-white tracking-wide">
+                        <h1 className="text-2xl font-bold text-white tracking-wide">
                             {t('classes.hero_title')}
                         </h1>
                         <p className="text-xs text-stone-300 mt-1 max-w-xl">
@@ -183,7 +183,7 @@ export default function Dashboard({ auth, classes, stats, courses, flash }: Dash
                                                 </span>
                                             </div>
 
-                                            <h3 className="text-base font-serif font-bold text-gray-900 leading-snug">
+                                            <h3 className="text-base font-bold text-gray-900 leading-snug">
                                                 {cls.name}
                                             </h3>
                                             <p className="text-xs text-amber-800/80 font-medium mt-1">
@@ -259,7 +259,7 @@ export default function Dashboard({ auth, classes, stats, courses, flash }: Dash
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                     <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
                         <div className="flex items-center justify-between border-b pb-3">
-                            <h3 className="font-serif font-bold text-lg text-gray-900">
+                            <h3 className="font-bold text-lg text-gray-900">
                                 {t('classes.create_modal_title')}
                             </h3>
                             <button
@@ -345,7 +345,7 @@ export default function Dashboard({ auth, classes, stats, courses, flash }: Dash
                                 </svg>
                             </div>
                             <div>
-                                <h3 className="font-serif font-bold text-base text-gray-900">
+                                <h3 className="font-bold text-base text-gray-900">
                                     {t('classes.delete_modal_title')}
                                 </h3>
                                 <p className="text-xs text-gray-500">

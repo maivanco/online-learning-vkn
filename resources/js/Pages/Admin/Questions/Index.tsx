@@ -227,7 +227,7 @@ export default function QuestionBankIndex({
                 {/* Header Section */}
                 <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                        <h3 className="font-serif font-bold text-base text-gray-900">
+                        <h3 className="font-bold text-base text-gray-900">
                             {t('questions.section_title')}
                         </h3>
                         <p className="text-xs text-gray-500 mt-0.5">
@@ -542,7 +542,7 @@ export default function QuestionBankIndex({
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                     <div className="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-xs">
                         <div className="flex items-center justify-between border-b pb-3">
-                            <h3 className="font-serif font-bold text-base text-gray-900">
+                            <h3 className="font-bold text-base text-gray-900">
                                 {t('questions.add_modal_title')}
                             </h3>
                             <button onClick={() => setIsAddModalOpen(false)} className="text-gray-400 hover:text-gray-600">
@@ -774,7 +774,7 @@ export default function QuestionBankIndex({
                     <div className="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-xs">
                         <div className="flex items-center justify-between border-b pb-3">
                             <div className="flex items-center gap-2">
-                                <h3 className="font-serif font-bold text-base text-gray-900">
+                                <h3 className="font-bold text-base text-gray-900">
                                     {t('questions.edit_modal_title')}
                                 </h3>
                                 <span className={`px-2 py-0.5 rounded text-[11px] font-semibold ${editForm.data.question_type === 'essay'
@@ -1007,7 +1007,7 @@ export default function QuestionBankIndex({
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                 </svg>
                             </div>
-                            <h3 className="font-serif font-bold text-base text-gray-900">
+                            <h3 className="font-bold text-base text-gray-900">
                                 {t('questions.bulk_delete_title')}
                             </h3>
                         </div>

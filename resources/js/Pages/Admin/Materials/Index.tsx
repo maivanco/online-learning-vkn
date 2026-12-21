@@ -306,7 +306,7 @@ interface MaterialsProps extends PageProps {
                                                     href={route('admin.materials.index', { course_id: c.id })}
                                                     className="block p-3 pr-16"
                                                 >
-                                                    <div className="font-serif leading-snug">{c.title}</div>
+                                                    <div className="leading-snug">{c.title}</div>
                                                     <CourseTagBadges tags={c.tags} size="xs" className="mt-1.5" />
                                                     {c.parent && (
                                                         <div className="flex items-center gap-1 text-[10px] text-amber-800 bg-amber-100/70 w-fit px-1.5 py-0.5 rounded mt-1 font-sans">
@@ -372,7 +372,7 @@ interface MaterialsProps extends PageProps {
                                     <div className="border-b pb-4 mb-4">
                                         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <h3 className="font-serif font-bold text-base text-gray-900">
+                                                <h3 className="font-bold text-base text-gray-900">
                                                     {activeCourse?.title ?? t('materials.no_course_selected')}
                                                 </h3>
                                                 {activeCourse?.parent && (
@@ -522,7 +522,7 @@ interface MaterialsProps extends PageProps {
                         /* Feedbacks / Corrections Tab */
                         <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-4">
                             <div className="border-b pb-3">
-                                <h3 className="font-serif font-bold text-base text-gray-900">
+                                <h3 className="font-bold text-base text-gray-900">
                                     {t('materials.feedbacks_heading')}
                                 </h3>
                                 <p className="text-xs text-gray-500">
@@ -660,7 +660,7 @@ interface MaterialsProps extends PageProps {
                         <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-xs">
                             <div className="flex items-center justify-between border-b pb-3">
                                 <div>
-                                    <h3 className="font-serif font-bold text-base text-gray-900">
+                                    <h3 className="font-bold text-base text-gray-900">
                                         {t('materials.modal_create_catalog_title')}
                                     </h3>
                                     <p className="text-[11px] text-gray-500 mt-0.5">
@@ -811,7 +811,7 @@ interface MaterialsProps extends PageProps {
                         <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-xs">
                             <div className="flex items-center justify-between border-b pb-3">
                                 <div>
-                                    <h3 className="font-serif font-bold text-base text-gray-900">
+                                    <h3 className="font-bold text-base text-gray-900">
                                         {t('materials.modal_edit_catalog_title')}
                                     </h3>
                                     <p className="text-[11px] text-gray-500 mt-0.5">
@@ -963,7 +963,7 @@ interface MaterialsProps extends PageProps {
                                     </svg>
                                 </div>
                                 <div>
-                                    <h3 className="font-serif font-bold text-base text-gray-900">
+                                    <h3 className="font-bold text-base text-gray-900">
                                         {t('materials.modal_delete_catalog_title')}
                                     </h3>
                                     <p className="text-[11px] text-gray-500">
@@ -1012,7 +1012,7 @@ interface MaterialsProps extends PageProps {
                                     </svg>
                                 </div>
                                 <div>
-                                    <h3 className="font-serif font-bold text-base text-gray-900">
+                                    <h3 className="font-bold text-base text-gray-900">
                                         {t('materials.modal_delete_lesson_title')}
                                     </h3>
                                     <p className="text-[11px] text-gray-500">

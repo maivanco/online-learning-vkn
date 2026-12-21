@@ -44,7 +44,7 @@ export default function SettingsIndex({ auth, settings }: SettingsPageProps) {
                             </svg>
                         </div>
                         <div>
-                            <h1 className="text-2xl font-serif font-bold text-stone-900 tracking-tight">
+                            <h1 className="text-2xl font-bold text-stone-900 tracking-tight">
                                 {t('settings.page_title')}
                             </h1>
                             <p className="text-xs text-stone-500 mt-1">
@@ -76,7 +76,7 @@ export default function SettingsIndex({ auth, settings }: SettingsPageProps) {
                                     </svg>
                                 </div>
                                 <div className="flex-1">
-                                    <h2 className="text-base font-semibold text-stone-900 font-serif">
+                                    <h2 className="text-base font-semibold text-stone-900">
                                         {t('settings.card_practice_title')}
                                     </h2>
                                     <p className="text-xs text-stone-500 mt-1 leading-relaxed">
@@ -145,7 +145,7 @@ export default function SettingsIndex({ auth, settings }: SettingsPageProps) {
                                     </svg>
                                 </div>
                                 <div className="flex-1">
-                                    <h2 className="text-base font-semibold text-stone-900 font-serif">
+                                    <h2 className="text-base font-semibold text-stone-900">
                                         {t('settings.card_enrollment_title')}
                                     </h2>
                                     <p className="text-xs text-stone-500 mt-1 leading-relaxed">

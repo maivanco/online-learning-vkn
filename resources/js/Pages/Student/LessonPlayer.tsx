@@ -302,7 +302,7 @@ export default function LessonPlayer({
                             <span className="hidden sm:inline">{t('student.back_to_dashboard')}</span>
                         </Link>
                         <span className="text-stone-600 hidden sm:inline">/</span>
-                        <span className="font-serif font-bold text-sm text-amber-200 truncate max-w-[280px] sm:max-w-md">
+                        <span className="font-bold text-sm text-amber-200 truncate max-w-[280px] sm:max-w-md">
                             {classItem.name}
                         </span>
                     </div>
@@ -338,7 +338,7 @@ export default function LessonPlayer({
                                 }`}
                         >
                             <span className="text-[10px] uppercase font-semibold">{t('student.step_1')}</span>
-                            <span className="text-xs sm:text-sm truncate w-full font-serif font-bold">{t('student.step_1_title')}</span>
+                            <span className="text-xs sm:text-sm truncate w-full font-bold">{t('student.step_1_title')}</span>
                             <span className="text-[10px] mt-0.5">
                                 {progress.reading_completed ? t('student.step_1_done') : t('student.step_1_reading')}
                             </span>
@@ -358,7 +358,7 @@ export default function LessonPlayer({
                                 }`}
                         >
                             <span className="text-[10px] uppercase font-semibold">{t('student.step_2')}</span>
-                            <span className="text-xs sm:text-sm truncate w-full font-serif font-bold">{t('student.step_2_title')}</span>
+                            <span className="text-xs sm:text-sm truncate w-full font-bold">{t('student.step_2_title')}</span>
                             <span className="text-[10px] mt-0.5">
                                 {progress.video_completed ? t('student.step_2_watched') : progress.reading_completed ? t('student.step_2_ready') : t('student.step_locked')}
                             </span>
@@ -378,7 +378,7 @@ export default function LessonPlayer({
                                 }`}
                         >
                             <span className="text-[10px] uppercase font-semibold">{t('student.step_3')}</span>
-                            <span className="text-xs sm:text-sm truncate w-full font-serif font-bold">{t('student.step_3_title', { target: practiceTarget.toString() })}</span>
+                            <span className="text-xs sm:text-sm truncate w-full font-bold">{t('student.step_3_title', { target: practiceTarget.toString() })}</span>
                             <span className="text-[10px] font-bold mt-0.5 text-amber-700">
                                 {progress.practice_completed ? t('student.step_3_done') : t('student.step_3_count', { count: progress.practice_count.toString(), target: practiceTarget.toString() })}
                             </span>
@@ -404,7 +404,7 @@ export default function LessonPlayer({
                             <span className="text-xs font-semibold uppercase tracking-wider text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
                                 {t('student.step_1_header')}
                             </span>
-                            <h2 className="font-serif font-bold text-2xl text-stone-900 mt-2">
+                            <h2 className="font-bold text-2xl text-stone-900 mt-2">
                                 {lesson.title}
                             </h2>
                             <p className="text-xs text-stone-500 mt-1">
@@ -414,7 +414,7 @@ export default function LessonPlayer({
 
                         {/* Reading Markdown / Rich Text Content */}
                         <div
-                            className="prose prose-stone max-w-none text-stone-800 text-sm leading-relaxed font-serif bg-stone-50/60 p-6 rounded-2xl border border-stone-200/80"
+                            className="prose prose-stone max-w-none text-stone-800 text-sm leading-relaxed bg-stone-50/60 p-6 rounded-2xl border border-stone-200/80"
                             dangerouslySetInnerHTML={{ __html: lesson.reading_content || t('student.reading_updating') }}
                         />
 
@@ -487,7 +487,7 @@ export default function LessonPlayer({
                             <span className="text-xs font-semibold uppercase tracking-wider text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
                                 {t('student.step_2_header')}
                             </span>
-                            <h2 className="font-serif font-bold text-2xl text-stone-900 mt-2">
+                            <h2 className="font-bold text-2xl text-stone-900 mt-2">
                                 {t('student.step_2_subtitle')}
                             </h2>
                             <p className="text-xs text-stone-500 mt-1">
@@ -568,7 +568,7 @@ export default function LessonPlayer({
                                 <span className="text-xs font-semibold uppercase tracking-wider text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
                                     {t('student.step_3_header')}
                                 </span>
-                                <h2 className="font-serif font-bold text-2xl text-stone-900 mt-2">
+                                <h2 className="font-bold text-2xl text-stone-900 mt-2">
                                     {t('student.step_3_heading', { target: practiceTarget.toString() })}
                                 </h2>
                                 <p className="text-xs text-stone-500 mt-1">
@@ -581,7 +581,7 @@ export default function LessonPlayer({
                                 <span className="text-[11px] font-semibold text-amber-900 uppercase">
                                     {t('student.completed_practice_sessions')}
                                 </span>
-                                <div className="text-3xl font-serif font-bold text-amber-800 mt-1">
+                                <div className="text-3xl font-bold text-amber-800 mt-1">
                                     {progress.practice_count} / {practiceTarget}
                                 </div>
                                 <div className="w-full bg-amber-200 rounded-full h-1.5 mt-2">
@@ -603,7 +603,7 @@ export default function LessonPlayer({
                                         </svg>
                                     </div>
                                     <div>
-                                        <h4 className="font-serif font-bold text-sm text-emerald-950">
+                                        <h4 className="font-bold text-sm text-emerald-950">
                                             {t('student.lesson_celebration_title')}
                                         </h4>
                                         <p className="text-emerald-800 text-[11px] mt-0.5">
@@ -846,7 +846,7 @@ export default function LessonPlayer({
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                     <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-4 text-xs">
                         <div className="flex items-center justify-between border-b pb-3">
-                            <h3 className="font-serif font-bold text-base text-stone-900">
+                            <h3 className="font-bold text-base text-stone-900">
                                 {t('student.feedback_modal_title')}
                             </h3>
                             <button

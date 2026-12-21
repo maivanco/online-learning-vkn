@@ -253,7 +253,7 @@ export default function ClassExam({
                             <span className="hidden sm:inline">{t('student.back_to_dashboard')}</span>
                         </Link>
                         <span className="text-stone-600 hidden sm:inline">/</span>
-                        <span className="font-serif font-bold text-sm text-amber-200 truncate max-w-[280px] sm:max-w-md">
+                        <span className="font-bold text-sm text-amber-200 truncate max-w-[280px] sm:max-w-md">
                             {classItem.name}
                         </span>
                     </div>
@@ -341,7 +341,7 @@ export default function ClassExam({
                                 )}
                             </span>
                         </div>
-                        <h1 className="text-2xl sm:text-3xl font-serif font-bold text-amber-100 tracking-tight">
+                        <h1 className="text-2xl sm:text-3xl font-bold text-amber-100 tracking-tight">
                             {classItem.name} - {t('student.class_exam_title')}
                         </h1>
                         <p className="text-xs sm:text-sm text-stone-300 leading-relaxed max-w-2xl">
@@ -375,7 +375,7 @@ export default function ClassExam({
                         </div>
 
                         <div className="max-w-md mx-auto space-y-1">
-                            <h3 className="font-serif font-bold text-2xl text-emerald-950">
+                            <h3 className="font-bold text-2xl text-emerald-950">
                                 {t('student.class_exam_completed_title')}
                             </h3>
                             <p className="text-xs text-emerald-800">
@@ -386,7 +386,7 @@ export default function ClassExam({
                         {/* Result Score Card */}
                         <div className="inline-flex flex-wrap items-center justify-center gap-4 bg-white px-6 py-4 rounded-2xl border border-emerald-200 shadow-sm text-xs">
                             <div className="text-center px-3 border-r border-stone-200">
-                                <div className="text-2xl font-serif font-bold text-emerald-800">{currentScore}%</div>
+                                <div className="text-2xl font-bold text-emerald-800">{currentScore}%</div>
                                 <div className="text-[11px] font-medium text-stone-500 uppercase tracking-wider">{t('student.final_grade_badge', { score: '' })}</div>
                             </div>
                             <div className="text-center px-3 border-r border-stone-200">
@@ -517,7 +517,7 @@ export default function ClassExam({
                                 1
                             </div>
                             <div>
-                                <h2 className="text-lg font-serif font-bold text-stone-900">
+                                <h2 className="text-lg font-bold text-stone-900">
                                     {t('student.exam_part_quiz', { count: quizQuestions.length.toString() })}
                                 </h2>
                                 <p className="text-xs text-stone-500">
@@ -546,16 +546,16 @@ export default function ClassExam({
                                         {/* Question Header */}
                                         <div className="flex items-start justify-between gap-4">
                                             <div>
-                                                <span className="font-serif font-bold text-amber-800 mr-2 text-base">
+                                                <span className="font-bold text-amber-800 mr-2 text-base">
                                                     {t('student.question_prefix', { number: (idx + 1).toString() })}
                                                 </span>
                                                 {/<[a-z][\s\S]*>/i.test(q.question_text) ? (
                                                     <div
-                                                        className="mt-1 font-serif font-medium text-stone-900 text-base leading-relaxed prose prose-stone max-w-none [&>p]:mb-1 [&>p:last-child]:mb-0"
+                                                        className="mt-1 font-medium text-stone-900 text-base leading-relaxed prose prose-stone max-w-none [&>p]:mb-1 [&>p:last-child]:mb-0"
                                                         dangerouslySetInnerHTML={{ __html: q.question_text }}
                                                     />
                                                 ) : (
-                                                    <span className="font-serif font-bold text-stone-900 text-base leading-snug whitespace-pre-line">
+                                                    <span className="font-bold text-stone-900 text-base leading-snug whitespace-pre-line">
                                                         {q.question_text}
                                                     </span>
                                                 )}
@@ -678,7 +678,7 @@ export default function ClassExam({
                                 2
                             </div>
                             <div>
-                                <h2 className="text-lg font-serif font-bold text-stone-900">
+                                <h2 className="text-lg font-bold text-stone-900">
                                     {t('student.exam_part_essay', { count: essayQuestions.length.toString() })}
                                 </h2>
                                 <p className="text-xs text-stone-500">
@@ -703,16 +703,16 @@ export default function ClassExam({
                                         {/* Question Header */}
                                         <div className="flex items-start justify-between gap-4">
                                             <div>
-                                                <span className="font-serif font-bold text-teal-800 mr-2 text-base">
+                                                <span className="font-bold text-teal-800 mr-2 text-base">
                                                     {t('student.question_prefix', { number: (idx + 1).toString() })}
                                                 </span>
                                                 {/<[a-z][\s\S]*>/i.test(q.question_text) ? (
                                                     <div
-                                                        className="mt-1 font-serif font-medium text-stone-900 text-base leading-relaxed prose prose-stone max-w-none [&>p]:mb-1 [&>p:last-child]:mb-0"
+                                                        className="mt-1 font-medium text-stone-900 text-base leading-relaxed prose prose-stone max-w-none [&>p]:mb-1 [&>p:last-child]:mb-0"
                                                         dangerouslySetInnerHTML={{ __html: q.question_text }}
                                                     />
                                                 ) : (
-                                                    <span className="font-serif font-bold text-stone-900 text-base leading-snug whitespace-pre-line">
+                                                    <span className="font-bold text-stone-900 text-base leading-snug whitespace-pre-line">
                                                         {q.question_text}
                                                     </span>
                                                 )}
@@ -773,7 +773,7 @@ export default function ClassExam({
                                                             {t('student.class_exam_answered_badge')}
                                                         </span>
                                                     </div>
-                                                    <div className="text-stone-700 whitespace-pre-wrap leading-relaxed pt-1 border-t border-stone-200/60 font-serif text-sm">
+                                                    <div className="text-stone-700 whitespace-pre-wrap leading-relaxed pt-1 border-t border-stone-200/60 text-sm">
                                                         {q.essay_answer}
                                                     </div>
                                                 </div>

@@ -114,7 +114,7 @@ export default function UserGuidesIndex({
                                 </svg>
                                 <span>{t('user_guides.badge')}</span>
                             </div>
-                            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-white tracking-tight">
+                            <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
                                 {t('user_guides.title')}
                             </h1>
                             <p className="text-stone-300 text-xs sm:text-sm max-w-2xl leading-relaxed">
@@ -239,7 +239,7 @@ export default function UserGuidesIndex({
                         {/* Markdown Rendered HTML */}
                         <article
                             className="prose prose-stone max-w-none text-stone-800
-                                prose-headings:font-serif prose-headings:text-stone-900 prose-headings:font-bold
+                                prose-headings:text-stone-900 prose-headings:font-bold
                                 prose-h1:text-2xl prose-h1:leading-tight prose-h1:mb-6
                                 prose-h2:text-xl prose-h2:border-b prose-h2:border-stone-200 prose-h2:pb-2.5 prose-h2:mt-10 prose-h2:text-stone-900
                                 prose-h3:text-base prose-h3:font-semibold prose-h3:text-amber-800 prose-h3:mt-6

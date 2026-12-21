@@ -18,7 +18,12 @@ export default {
         },
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: [
+                    ['"Google Sans Flex"', ...defaultTheme.fontFamily.sans],
+                    {
+                        fontVariationSettings: '"slnt" 0, "wdth" 100, "ROND" 0',
+                    },
+                ],
             },
         },
     },

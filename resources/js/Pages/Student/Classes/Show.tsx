@@ -68,10 +68,10 @@ export default function StudentClassShow({ auth, classItem, comments = [], pract
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <Link href={route('student.dashboard')} className="flex items-center gap-2 group">
-                            <div className="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center font-serif font-bold text-amber-400 group-hover:bg-amber-500/30 transition">
+                            <div className="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center font-bold text-amber-400 group-hover:bg-amber-500/30 transition">
                                 VK
                             </div>
-                            <span className="font-serif font-bold text-base tracking-wide text-white">
+                            <span className="font-bold text-base tracking-wide text-white">
                                 {t('student.portal_brand')}
                             </span>
                         </Link>
@@ -156,7 +156,7 @@ export default function StudentClassShow({ auth, classItem, comments = [], pract
                         </div>
 
                         <div>
-                            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-amber-100 tracking-tight leading-tight">
+                            <h1 className="text-2xl sm:text-3xl font-bold text-amber-100 tracking-tight leading-tight">
                                 {classItem.name}
                             </h1>
                             <p className="text-stone-300 text-sm mt-1">
@@ -225,7 +225,7 @@ export default function StudentClassShow({ auth, classItem, comments = [], pract
                         <div className="flex items-center gap-3">
                             <span className="text-2xl">📜</span>
                             <div>
-                                <h3 className="font-serif font-bold text-stone-900 text-sm sm:text-base">
+                                <h3 className="font-bold text-stone-900 text-sm sm:text-base">
                                     {t('student.class_exam_title')}
                                 </h3>
                                 <p className="text-xs text-amber-900 mt-0.5">
@@ -249,7 +249,7 @@ export default function StudentClassShow({ auth, classItem, comments = [], pract
                     <div className="lg:col-span-1 space-y-4">
                         <div className="bg-white rounded-3xl border border-stone-200/90 shadow-sm p-5 space-y-4">
                             <div className="flex items-center justify-between border-b border-stone-100 pb-3">
-                                <h3 className="font-serif font-bold text-stone-900 text-sm">
+                                <h3 className="font-bold text-stone-900 text-sm">
                                     {t('student.class_syllabus')}
                                 </h3>
                                 <span className="text-xs text-stone-500 font-medium">

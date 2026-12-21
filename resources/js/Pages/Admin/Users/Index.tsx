@@ -244,7 +244,7 @@ export default function UsersIndex({ auth, users, availableClasses, counts, filt
                 {/* Header Action Bar */}
                 <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h3 className="font-serif font-bold text-lg text-gray-900">
+                        <h3 className="font-bold text-lg text-gray-900">
                             {t('users.section_title')}
                         </h3>
                         <p className="text-xs text-gray-500 mt-1">
@@ -524,7 +524,7 @@ export default function UsersIndex({ auth, users, availableClasses, counts, filt
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                     <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs">
                         <div className="flex items-center justify-between border-b pb-3">
-                            <h3 className="font-serif font-bold text-base text-gray-900">
+                            <h3 className="font-bold text-base text-gray-900">
                                 {t('users.create_modal_title')}
                             </h3>
                             <button onClick={() => setIsAddUserOpen(false)} className="text-gray-400 hover:text-gray-600">
@@ -673,7 +673,7 @@ export default function UsersIndex({ auth, users, availableClasses, counts, filt
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                     <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs">
                         <div className="flex items-center justify-between border-b pb-3">
-                            <h3 className="font-serif font-bold text-base text-gray-900">
+                            <h3 className="font-bold text-base text-gray-900">
                                 {t('users.edit_modal_title')}
                             </h3>
                             <button onClick={() => setEditingUser(null)} className="text-gray-400 hover:text-gray-600">
@@ -788,7 +788,7 @@ export default function UsersIndex({ auth, users, availableClasses, counts, filt
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                     <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-xs">
                         <div className="flex items-center justify-between border-b pb-3">
-                            <h3 className="font-serif font-bold text-base text-gray-900">
+                            <h3 className="font-bold text-base text-gray-900">
                                 {t('users.reset_password_title')}
                             </h3>
                             <button onClick={() => setSelectedUserForPassword(null)} className="text-gray-400 hover:text-gray-600">
@@ -850,7 +850,7 @@ export default function UsersIndex({ auth, users, availableClasses, counts, filt
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                                 </svg>
                             </div>
-                            <h3 className="font-serif font-bold text-base text-gray-900">
+                            <h3 className="font-bold text-base text-gray-900">
                                 {t('users.delete_confirm_title')}
                             </h3>
                         </div>
@@ -889,7 +889,7 @@ export default function UsersIndex({ auth, users, availableClasses, counts, filt
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
                                 </svg>
                             </div>
-                            <h3 className="font-serif font-bold text-base text-gray-900">
+                            <h3 className="font-bold text-base text-gray-900">
                                 {t('users.approve_confirm_title')}
                             </h3>
                         </div>
@@ -924,7 +924,7 @@ export default function UsersIndex({ auth, users, availableClasses, counts, filt
                     <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-5 text-xs max-h-[90vh] overflow-y-auto">
                         <div className="flex items-start justify-between border-b pb-3">
                             <div>
-                                <h3 className="font-serif font-bold text-lg text-gray-900 flex items-center gap-2">
+                                <h3 className="font-bold text-lg text-gray-900 flex items-center gap-2">
                                     <span>📜</span>
                                     {t('users.student_profile_title')}
                                 </h3>

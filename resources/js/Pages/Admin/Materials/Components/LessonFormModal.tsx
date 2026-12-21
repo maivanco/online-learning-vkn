@@ -161,7 +161,7 @@ export default function LessonFormModal({
                 {/* Header */}
                 <div className="flex items-center justify-between border-b pb-3">
                     <div>
-                        <h3 className="font-serif font-bold text-base text-gray-900">
+                        <h3 className="font-bold text-base text-gray-900">
                             {isEdit ? t('materials.modal_edit_lesson_title') : t('materials.modal_create_lesson_title')}
                         </h3>
                         {courseTitle && (

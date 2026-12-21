@@ -43,7 +43,7 @@ export default function SetupAdmin() {
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-600 animate-pulse"></span>
                     {t('setup.badge_init')}
                 </div>
-                <h2 className="text-xl font-serif font-bold text-gray-900 tracking-tight">
+                <h2 className="text-xl font-bold text-gray-900 tracking-tight">
                     {t('setup.heading')}
                 </h2>
                 <p className="text-xs text-stone-600 max-w-sm mx-auto mt-1 leading-relaxed">

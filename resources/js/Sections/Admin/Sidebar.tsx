@@ -94,7 +94,7 @@ export default function Sidebar() {
                 <div className="p-5 border-b border-stone-800/80 bg-stone-950/40">
                     <Link href="/" className="flex items-center gap-3">
                         <div>
-                            <h1 className="font-serif font-bold text-sm text-white tracking-wide leading-tight">
+                            <h1 className="font-bold text-sm text-white tracking-wide leading-tight">
                                 Buddhist Learning
                             </h1>
                             <p className="text-[11px] text-amber-400/90 font-medium">

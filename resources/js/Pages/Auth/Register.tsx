@@ -278,7 +278,7 @@ export default function Register() {
 
             {/* Header */}
             <div className="text-center mb-8">
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 font-serif">
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900">
                     {t('auth.register_title')}
                 </h1>
                 <p className="mt-2 text-sm text-stone-600 max-w-lg mx-auto">

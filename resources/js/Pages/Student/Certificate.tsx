@@ -217,7 +217,7 @@ export default function Certificate({ classItem, student, certificate }: Certifi
                             >
                                 {t('certificate.institution_name')}
                             </h2>
-                            <p className="text-[11px] font-serif text-amber-900/80 uppercase tracking-widest font-semibold mt-0.5">
+                            <p className="text-[11px] text-amber-900/80 uppercase tracking-widest font-semibold mt-0.5">
                                 {t('certificate.institution_sub')}
                             </p>
                         </div>
@@ -233,7 +233,7 @@ export default function Certificate({ classItem, student, certificate }: Certifi
                                 </h1>
                                 <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-amber-700 to-transparent mt-1"></div>
                             </div>
-                            <p className="text-xs italic font-serif text-stone-600 mt-1">
+                            <p className="text-xs italic text-stone-600 mt-1">
                                 {t('certificate.subtitle')}
                             </p>
                         </div>
@@ -243,14 +243,14 @@ export default function Certificate({ classItem, student, certificate }: Certifi
                     {/* 2. Recipient Section: Student Details & Course       */}
                     {/* ==================================================== */}
                     <div className="relative z-10 text-center space-y-3 py-2 max-w-3xl mx-auto">
-                        <p className="text-xs uppercase tracking-widest text-stone-500 font-serif">
+                        <p className="text-xs uppercase tracking-widest text-stone-500">
                             {t('certificate.certifies_that')}
                         </p>
 
                         {/* Student Name */}
                         <div>
                             <div
-                                className="text-3xl sm:text-4xl font-bold text-stone-950 tracking-wide font-serif py-1"
+                                className="text-3xl sm:text-4xl font-bold text-stone-950 tracking-wide py-1"
                                 style={{ fontFamily: "'Playfair Display', serif" }}
                             >
                                 {student.name}
@@ -262,14 +262,14 @@ export default function Certificate({ classItem, student, certificate }: Certifi
                             </div>
                         </div>
 
-                        <p className="text-xs text-stone-600 font-serif max-w-2xl mx-auto leading-relaxed">
+                        <p className="text-xs text-stone-600 max-w-2xl mx-auto leading-relaxed">
                             {t('certificate.has_completed')}
                         </p>
 
                         {/* Course Title Badge */}
                         <div className="py-1">
                             <h3
-                                className="text-xl sm:text-2xl font-bold text-amber-900 font-serif tracking-tight"
+                                className="text-xl sm:text-2xl font-bold text-amber-900 tracking-tight"
                                 style={{ fontFamily: "'Playfair Display', serif" }}
                             >
                                 {classItem.course.title}
@@ -288,12 +288,12 @@ export default function Certificate({ classItem, student, certificate }: Certifi
                         {/* Meta Assessment Row */}
                         <div className="flex items-center justify-center gap-6 pt-1 text-xs">
                             <div className="flex items-center gap-1.5 text-stone-700">
-                                <span className="text-stone-400 font-serif">{t('certificate.issued_date')}</span>
+                                <span className="text-stone-400">{t('certificate.issued_date')}</span>
                                 <span className="font-bold text-stone-900">{formattedDate}</span>
                             </div>
                             <span>&bull;</span>
                             <div className="flex items-center gap-1.5">
-                                <span className="text-stone-400 font-serif">{t('certificate.final_grade')}</span>
+                                <span className="text-stone-400">{t('certificate.final_grade')}</span>
                                 <span className="font-bold text-amber-900 bg-amber-100/70 border border-amber-300 px-2.5 py-0.5 rounded-full text-xs">
                                     {certificate.final_grade}% &bull; {classificationLabel}
                                 </span>
@@ -311,17 +311,17 @@ export default function Certificate({ classItem, student, certificate }: Certifi
                                 <div className="h-12 flex items-end justify-center">
                                     {/* Stylized Monastic Calligraphic Script */}
                                     <span
-                                        className="font-serif italic text-2xl text-stone-800 tracking-wider opacity-85 select-none"
+                                        className="italic text-2xl text-stone-800 tracking-wider opacity-85 select-none"
                                         style={{ fontFamily: "'Playfair Display', cursive" }}
                                     >
                                         Thích Nữ Như Viên
                                     </span>
                                 </div>
                                 <div className="w-44 border-b border-stone-400/80 my-1"></div>
-                                <div className="font-serif font-bold text-xs text-stone-900 uppercase tracking-wider">
+                                <div className="font-bold text-xs text-stone-900 uppercase tracking-wider">
                                     {t('certificate.director_signature')}
                                 </div>
-                                <div className="text-[10px] text-stone-500 font-serif">
+                                <div className="text-[10px] text-stone-500">
                                     {t('certificate.default_director')}
                                 </div>
                             </div>
@@ -335,7 +335,7 @@ export default function Certificate({ classItem, student, certificate }: Certifi
                                             <circle cx="12" cy="12" r="3" />
                                             <path d="M12 2a10 10 0 1010 10A10 10 0 0012 2zm0 18a8 8 0 118-8 8 8 0 01-8 8z" />
                                         </svg>
-                                        <span className="text-[7px] font-black uppercase tracking-tighter text-amber-100 font-serif leading-none mt-0.5">
+                                        <span className="text-[7px] font-black uppercase tracking-tighter text-amber-100 leading-none mt-0.5">
                                             {t('certificate.official_seal')}
                                         </span>
                                     </div>
@@ -356,17 +356,17 @@ export default function Certificate({ classItem, student, certificate }: Certifi
                                 <div className="h-12 flex items-end justify-center">
                                     {/* Stylized Monastic Calligraphic Script */}
                                     <span
-                                        className="font-serif italic text-2xl text-stone-800 tracking-wider opacity-85 select-none"
+                                        className="italic text-2xl text-stone-800 tracking-wider opacity-85 select-none"
                                         style={{ fontFamily: "'Playfair Display', cursive" }}
                                     >
                                         {classItem.instructor?.name || t('certificate.default_instructor')}
                                     </span>
                                 </div>
                                 <div className="w-44 border-b border-stone-400/80 my-1"></div>
-                                <div className="font-serif font-bold text-xs text-stone-900 uppercase tracking-wider">
+                                <div className="font-bold text-xs text-stone-900 uppercase tracking-wider">
                                     {t('certificate.instructor_signature')}
                                 </div>
-                                <div className="text-[10px] text-stone-500 font-serif">
+                                <div className="text-[10px] text-stone-500">
                                     {classItem.instructor?.name || t('certificate.default_instructor')}
                                 </div>
                             </div>

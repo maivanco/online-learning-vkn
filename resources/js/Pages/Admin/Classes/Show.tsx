@@ -346,7 +346,7 @@ export default function ClassShow({ auth, classItem, students: initialStudents, 
                             <span>/</span>
                             <span>#{classItem.id}</span>
                         </div>
-                        <h2 className="font-serif font-bold text-xl text-gray-900 leading-tight">
+                        <h2 className="font-bold text-xl text-gray-900 leading-tight">
                             {classItem.name}
                         </h2>
                     </div>
@@ -485,7 +485,7 @@ export default function ClassShow({ auth, classItem, students: initialStudents, 
                 <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
                     <div className="p-6 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
-                            <h3 className="font-serif font-bold text-base text-gray-900">
+                            <h3 className="font-bold text-base text-gray-900">
                                 {t('classes.student_progress_title')}
                             </h3>
                             <p className="text-xs text-gray-500 mt-0.5">
@@ -645,7 +645,7 @@ export default function ClassShow({ auth, classItem, students: initialStudents, 
                 {/* Danger Zone: Delete Class */}
                 <div className="bg-red-50/60 rounded-2xl border border-red-200 p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div>
-                        <h4 className="font-serif font-bold text-sm text-red-900 flex items-center gap-2">
+                        <h4 className="font-bold text-sm text-red-900 flex items-center gap-2">
                             <svg className="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                             </svg>
@@ -675,7 +675,7 @@ export default function ClassShow({ auth, classItem, students: initialStudents, 
                     <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
                         <div className="flex items-center justify-between border-b pb-3">
                             <div>
-                                <h3 className="font-serif font-bold text-base text-gray-900">
+                                <h3 className="font-bold text-base text-gray-900">
                                     {t('classes.student_progress_detail')}: {selectedStudentForModal.name}
                                 </h3>
                                 <p className="text-xs text-gray-500 font-mono">
@@ -782,12 +782,12 @@ export default function ClassShow({ auth, classItem, students: initialStudents, 
                         {/* Modal Header */}
                         <div className="p-5 sm:p-6 border-b border-gray-200 bg-stone-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
                             <div className="flex items-center gap-3">
-                                <div className="w-11 h-11 rounded-xl bg-amber-600/30 border border-amber-500/40 flex items-center justify-center text-amber-300 font-serif font-bold text-lg shrink-0">
+                                <div className="w-11 h-11 rounded-xl bg-amber-600/30 border border-amber-500/40 flex items-center justify-center text-amber-300 font-bold text-lg shrink-0">
                                     {selectedStudentForExam.name.charAt(0).toUpperCase()}
                                 </div>
                                 <div>
                                     <div className="flex items-center gap-2">
-                                        <h3 className="font-serif font-bold text-base text-stone-100">
+                                        <h3 className="font-bold text-base text-stone-100">
                                             {selectedStudentForExam.name}
                                         </h3>
                                         <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-stone-800 text-stone-300 border border-stone-700">
@@ -1140,7 +1140,7 @@ export default function ClassShow({ auth, classItem, students: initialStudents, 
                                                                         </svg>
                                                                         <span>{t('classes.submitted_essay_label')}</span>
                                                                     </div>
-                                                                    <div className="text-stone-900 bg-white p-3.5 rounded-lg border border-stone-200 leading-relaxed font-serif whitespace-pre-wrap text-sm shadow-inner min-h-[60px]">
+                                                                    <div className="text-stone-900 bg-white p-3.5 rounded-lg border border-stone-200 leading-relaxed whitespace-pre-wrap text-sm shadow-inner min-h-[60px]">
                                                                         {q.essay_answer || (
                                                                             <span className="text-stone-400 italic font-sans text-xs">
                                                                                 {t('classes.essay_not_submitted')}
@@ -1167,7 +1167,7 @@ export default function ClassShow({ auth, classItem, students: initialStudents, 
                                                                 {/* Teacher Scoring & Feedback Box */}
                                                                 <div className="p-4 rounded-xl border border-amber-300/80 bg-gradient-to-r from-amber-50/80 via-white to-amber-50/40 space-y-3 shadow-sm">
                                                                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200/60 pb-2">
-                                                                        <h5 className="font-serif font-bold text-stone-900 text-xs flex items-center gap-1.5">
+                                                                        <h5 className="font-bold text-stone-900 text-xs flex items-center gap-1.5">
                                                                             <svg className="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                                                                             </svg>
@@ -1325,7 +1325,7 @@ export default function ClassShow({ auth, classItem, students: initialStudents, 
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                     <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
                         <div className="flex items-center justify-between border-b pb-3">
-                            <h3 className="font-serif font-bold text-base text-gray-900">
+                            <h3 className="font-bold text-base text-gray-900">
                                 {t('classes.add_student_modal_title', { name: classItem.name })}
                             </h3>
                             <button
@@ -1397,7 +1397,7 @@ export default function ClassShow({ auth, classItem, students: initialStudents, 
                                 </svg>
                             </div>
                             <div>
-                                <h3 className="font-serif font-bold text-base text-gray-900">
+                                <h3 className="font-bold text-base text-gray-900">
                                     {t('classes.delete_modal_title')}
                                 </h3>
                                 <p className="text-xs text-gray-500">

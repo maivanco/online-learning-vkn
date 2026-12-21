@@ -93,7 +93,7 @@ export default function StudentsIndex({ auth, students, availableClasses, search
                 {/* Header Action Bar */}
                 <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h3 className="font-serif font-bold text-base text-gray-900">
+                        <h3 className="font-bold text-base text-gray-900">
                             {t('students.users_management')}
                         </h3>
                         <p className="text-xs text-gray-500 mt-0.5">
@@ -198,7 +198,7 @@ export default function StudentsIndex({ auth, students, availableClasses, search
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                     <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs">
                         <div className="flex items-center justify-between border-b pb-3">
-                            <h3 className="font-serif font-bold text-base text-gray-900">
+                            <h3 className="font-bold text-base text-gray-900">
                                 {t('students.register_modal_title')}
                             </h3>
                             <button onClick={() => setIsAddStudentOpen(false)} className="text-gray-400 hover:text-gray-600">
@@ -325,7 +325,7 @@ export default function StudentsIndex({ auth, students, availableClasses, search
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                     <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-xs">
                         <div className="flex items-center justify-between border-b pb-3">
-                            <h3 className="font-serif font-bold text-base text-gray-900">
+                            <h3 className="font-bold text-base text-gray-900">
                                 {t('students.reset_password_modal_title')}
                             </h3>
                             <button onClick={() => setSelectedStudentForPassword(null)} className="text-gray-400 hover:text-gray-600">

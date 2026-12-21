@@ -69,10 +69,10 @@ export default function StudentDashboard({ auth, enrolledClasses, practiceTarget
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <Link href="/" className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center font-serif font-bold text-amber-400">
+                            <div className="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center font-bold text-amber-400">
                                 VK
                             </div>
-                            <span className="font-serif font-bold text-base tracking-wide text-white">
+                            <span className="font-bold text-base tracking-wide text-white">
                                 {t('student.portal_brand')}
                             </span>
                         </Link>
@@ -121,7 +121,7 @@ export default function StudentDashboard({ auth, enrolledClasses, practiceTarget
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-3">
                             {t('student.welcome_badge', { username: user.username })}
                         </span>
-                        <h1 className="text-2xl sm:text-3xl font-serif font-bold text-amber-100 tracking-tight leading-tight">
+                        <h1 className="text-2xl sm:text-3xl font-bold text-amber-100 tracking-tight leading-tight">
                             {t('student.learning_path_title')}
                         </h1>
                         <p className="text-xs sm:text-sm text-stone-300 mt-2 leading-relaxed">
@@ -133,7 +133,7 @@ export default function StudentDashboard({ auth, enrolledClasses, practiceTarget
                 {/* Enrolled Classes List */}
                 <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                        <h2 className="font-serif font-bold text-lg text-stone-900">
+                        <h2 className="font-bold text-lg text-stone-900">
                             {t('student.enrolled_classes_title')}
                         </h2>
                         <span className="text-xs text-stone-500 font-medium">
@@ -222,7 +222,7 @@ export default function StudentDashboard({ auth, enrolledClasses, practiceTarget
 
                                         <div>
                                             <Link href={route('student.classes.show', cls.id)} className="hover:text-amber-800 transition inline-block">
-                                                <h3 className="font-serif font-bold text-lg text-stone-900 hover:text-amber-800 transition">
+                                                <h3 className="font-bold text-lg text-stone-900 hover:text-amber-800 transition">
                                                     {cls.name}
                                                 </h3>
                                             </Link>
@@ -271,7 +271,7 @@ export default function StudentDashboard({ auth, enrolledClasses, practiceTarget
                                             <div className="flex items-center justify-between">
                                                 <div className="flex items-center gap-2">
                                                     <span className="text-base">📜</span>
-                                                    <span className="font-serif font-bold text-stone-900">
+                                                    <span className="font-bold text-stone-900">
                                                         {t('student.class_exam_title')}
                                                     </span>
                                                 </div>
@@ -415,7 +415,7 @@ export default function StudentDashboard({ auth, enrolledClasses, practiceTarget
                 {/* Monastery Contact Information */}
                 <div className="bg-stone-900 text-stone-300 rounded-3xl p-6 sm:p-8 shadow text-xs space-y-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h4 className="font-serif font-bold text-base text-amber-200">
+                        <h4 className="font-bold text-base text-amber-200">
                             {t('student.monastery_title')}
                         </h4>
                         <p className="text-xs text-stone-400 mt-1">

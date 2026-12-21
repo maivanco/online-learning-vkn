@@ -215,7 +215,7 @@ export default function RichTextEditor({
                     onClick={() => editor.chain().focus().toggleItalic().run()}
                     className={buttonClass(editor.isActive('italic'))}
                 >
-                    <span className="italic font-serif font-bold">I</span>
+                    <span className="italic font-bold">I</span>
                 </button>
                 <button
                     type="button"

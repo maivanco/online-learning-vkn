@@ -187,7 +187,7 @@ export default function ClassCommentsSection({
                     </div>
                     <div>
                         <div className="flex items-center gap-2.5">
-                            <h2 className="font-serif font-bold text-lg sm:text-xl text-stone-900">
+                            <h2 className="font-bold text-lg sm:text-xl text-stone-900">
                                 {t('comments.title')}
                             </h2>
                             <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">
@@ -252,7 +252,7 @@ export default function ClassCommentsSection({
                     <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl mx-auto mb-3 shadow-2xs">
                         🌱
                     </div>
-                    <h3 className="font-serif font-bold text-stone-800 text-sm">
+                    <h3 className="font-bold text-stone-800 text-sm">
                         {t('comments.empty_state_title')}
                     </h3>
                     <p className="text-xs text-stone-500 mt-1 max-w-sm mx-auto">
@@ -552,7 +552,7 @@ export default function ClassCommentsSection({
                                 🗑️
                             </div>
                             <div>
-                                <h4 className="font-serif font-bold text-stone-900 text-base">
+                                <h4 className="font-bold text-stone-900 text-base">
                                     {t('comments.delete_confirm_title')}
                                 </h4>
                                 <p className="text-xs text-stone-500 mt-0.5">

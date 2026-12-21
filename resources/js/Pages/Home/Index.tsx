@@ -145,7 +145,7 @@ export default function Home({
                             </div>
                             <div>
                                 <div className="flex items-center gap-2">
-                                    <span className="font-serif font-bold text-lg text-stone-900 tracking-tight leading-tight">
+                                    <span className="font-bold text-lg text-stone-900 tracking-tight leading-tight">
                                         {t('home.institute_name')}
                                     </span>
                                     <span className="hidden sm:inline-block text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200/60">
@@ -336,7 +336,7 @@ export default function Home({
                             </div>
 
                             {/* Main Headings */}
-                            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-stone-900 max-w-4xl mx-auto leading-tight">
+                            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-stone-900 max-w-4xl mx-auto leading-tight">
                                 {t('home.hero_title_1')} <br />
                                 <span className="bg-gradient-to-r from-amber-600 via-amber-700 to-yellow-600 bg-clip-text text-transparent">
                                     {t('home.hero_title_2')}
@@ -407,19 +407,19 @@ export default function Home({
                             {/* Stat Counter Strip */}
                             <div className="pt-8 max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-3">
                                 <div className="p-4 rounded-2xl bg-white/80 border border-stone-200/80 shadow-2xs">
-                                    <div className="font-serif font-bold text-lg text-amber-700">{t('home.stat_disciplines_count')}</div>
+                                    <div className="font-bold text-lg text-amber-700">{t('home.stat_disciplines_count')}</div>
                                     <div className="text-[11px] text-stone-500 font-medium">{t('home.stat_disciplines_label')}</div>
                                 </div>
                                 <div className="p-4 rounded-2xl bg-white/80 border border-stone-200/80 shadow-2xs">
-                                    <div className="font-serif font-bold text-lg text-stone-900">{t('home.stat_resources_count')}</div>
+                                    <div className="font-bold text-lg text-stone-900">{t('home.stat_resources_count')}</div>
                                     <div className="text-[11px] text-stone-500 font-medium">{t('home.stat_resources_label')}</div>
                                 </div>
                                 <div className="p-4 rounded-2xl bg-white/80 border border-stone-200/80 shadow-2xs">
-                                    <div className="font-serif font-bold text-lg text-stone-900">{t('home.stat_flexibility_count')}</div>
+                                    <div className="font-bold text-lg text-stone-900">{t('home.stat_flexibility_count')}</div>
                                     <div className="text-[11px] text-stone-500 font-medium">{t('home.stat_flexibility_label')}</div>
                                 </div>
                                 <div className="p-4 rounded-2xl bg-white/80 border border-stone-200/80 shadow-2xs">
-                                    <div className="font-serif font-bold text-lg text-emerald-700">{t('home.stat_exams_count')}</div>
+                                    <div className="font-bold text-lg text-emerald-700">{t('home.stat_exams_count')}</div>
                                     <div className="text-[11px] text-stone-500 font-medium">{t('home.stat_exams_label')}</div>
                                 </div>
                             </div>
@@ -435,7 +435,7 @@ export default function Home({
                                 <span className="text-xs font-bold text-amber-700 uppercase tracking-widest">
                                     {t('home.pillars_badge')}
                                 </span>
-                                <h2 className="font-serif font-bold text-3xl sm:text-4xl text-stone-900 tracking-tight">
+                                <h2 className="font-bold text-3xl sm:text-4xl text-stone-900 tracking-tight">
                                     {t('home.pillars_title')}
                                 </h2>
                                 <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
@@ -457,7 +457,7 @@ export default function Home({
                                                 {t('home.pillar_dhamma_pali')}
                                             </span>
                                         </div>
-                                        <h3 className="font-serif font-bold text-lg text-stone-900 leading-snug">
+                                        <h3 className="font-bold text-lg text-stone-900 leading-snug">
                                             {t('home.pillar_dhamma_title')}
                                         </h3>
                                         <p className="text-xs text-stone-600 leading-relaxed">
@@ -482,7 +482,7 @@ export default function Home({
                                                 {t('home.pillar_abhidhamma_pali')}
                                             </span>
                                         </div>
-                                        <h3 className="font-serif font-bold text-lg text-stone-900 leading-snug">
+                                        <h3 className="font-bold text-lg text-stone-900 leading-snug">
                                             {t('home.pillar_abhidhamma_title')}
                                         </h3>
                                         <p className="text-xs text-stone-600 leading-relaxed">
@@ -507,7 +507,7 @@ export default function Home({
                                                 {t('home.pillar_vinaya_pali')}
                                             </span>
                                         </div>
-                                        <h3 className="font-serif font-bold text-lg text-stone-900 leading-snug">
+                                        <h3 className="font-bold text-lg text-stone-900 leading-snug">
                                             {t('home.pillar_vinaya_title')}
                                         </h3>
                                         <p className="text-xs text-stone-600 leading-relaxed">
@@ -532,7 +532,7 @@ export default function Home({
                                                 {t('home.pillar_pali_pali')}
                                             </span>
                                         </div>
-                                        <h3 className="font-serif font-bold text-lg text-stone-900 leading-snug">
+                                        <h3 className="font-bold text-lg text-stone-900 leading-snug">
                                             {t('home.pillar_pali_title')}
                                         </h3>
                                         <p className="text-xs text-stone-600 leading-relaxed">
@@ -556,7 +556,7 @@ export default function Home({
                                 <span className="text-xs font-bold text-amber-700 uppercase tracking-widest">
                                     {t('home.resources_badge')}
                                 </span>
-                                <h2 className="font-serif font-bold text-3xl sm:text-4xl text-stone-900 tracking-tight">
+                                <h2 className="font-bold text-3xl sm:text-4xl text-stone-900 tracking-tight">
                                     {t('home.resources_title')}
                                 </h2>
                                 <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
@@ -577,7 +577,7 @@ export default function Home({
                                         <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wide">
                                             {t('home.resource_materials_badge')}
                                         </span>
-                                        <h3 className="font-serif font-bold text-xl text-stone-900 leading-snug">
+                                        <h3 className="font-bold text-xl text-stone-900 leading-snug">
                                             {t('home.resource_materials_title')}
                                         </h3>
                                         <p className="text-xs text-stone-600 leading-relaxed">
@@ -611,7 +611,7 @@ export default function Home({
                                         <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wide">
                                             {t('home.resource_videos_badge')}
                                         </span>
-                                        <h3 className="font-serif font-bold text-xl text-stone-900 leading-snug">
+                                        <h3 className="font-bold text-xl text-stone-900 leading-snug">
                                             {t('home.resource_videos_title')}
                                         </h3>
                                         <p className="text-xs text-stone-600 leading-relaxed">
@@ -645,7 +645,7 @@ export default function Home({
                                         <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wide">
                                             {t('home.resource_quizzes_badge')}
                                         </span>
-                                        <h3 className="font-serif font-bold text-xl text-stone-900 leading-snug">
+                                        <h3 className="font-bold text-xl text-stone-900 leading-snug">
                                             {t('home.resource_quizzes_title')}
                                         </h3>
                                         <p className="text-xs text-stone-600 leading-relaxed">
@@ -680,7 +680,7 @@ export default function Home({
                                 <span className="text-xs font-bold text-amber-700 uppercase tracking-widest">
                                     {t('home.model_badge')}
                                 </span>
-                                <h2 className="font-serif font-bold text-3xl sm:text-4xl text-stone-900 tracking-tight">
+                                <h2 className="font-bold text-3xl sm:text-4xl text-stone-900 tracking-tight">
                                     {t('home.model_title')}
                                 </h2>
                                 <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
@@ -705,7 +705,7 @@ export default function Home({
                                         </div>
 
                                         <div className="space-y-2">
-                                            <h3 className="font-serif font-bold text-2xl text-stone-900">
+                                            <h3 className="font-bold text-2xl text-stone-900">
                                                 {t('home.model_selfpaced_title')}
                                             </h3>
                                             <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
@@ -776,7 +776,7 @@ export default function Home({
                                         </div>
 
                                         <div className="space-y-2">
-                                            <h3 className="font-serif font-bold text-2xl text-stone-900">
+                                            <h3 className="font-bold text-2xl text-stone-900">
                                                 {t('home.model_exam_title')}
                                             </h3>
                                             <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
@@ -839,7 +839,7 @@ export default function Home({
                                 <span className="text-xs font-bold text-amber-700 uppercase tracking-widest">
                                     {t('home.pipeline_title')}
                                 </span>
-                                <h2 className="font-serif font-bold text-3xl sm:text-4xl text-stone-900">
+                                <h2 className="font-bold text-3xl sm:text-4xl text-stone-900">
                                     {t('home.pipeline_title')}
                                 </h2>
                                 <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
@@ -899,7 +899,7 @@ export default function Home({
                             <span className="text-xs font-bold text-amber-700 uppercase tracking-widest">
                                 {t('home.curriculum_badge')}
                             </span>
-                            <h2 className="font-serif font-bold text-3xl sm:text-4xl text-stone-900">
+                            <h2 className="font-bold text-3xl sm:text-4xl text-stone-900">
                                 {t('home.curriculum_title')}
                             </h2>
                             <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
@@ -1014,11 +1014,11 @@ export default function Home({
                                             <div className="space-y-5">
                                                 {/* Course Header */}
                                                 <div className="flex items-start gap-3.5">
-                                                    <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-serif font-bold text-base shadow-xs shrink-0 mt-0.5">
+                                                    <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-base shadow-xs shrink-0 mt-0.5">
                                                         {idx + 1}
                                                     </div>
                                                     <div className="flex-1 space-y-2">
-                                                        <h3 className="font-serif font-bold text-xl text-stone-900 leading-snug">
+                                                        <h3 className="font-bold text-xl text-stone-900 leading-snug">
                                                             {course.title}
                                                         </h3>
 
@@ -1196,7 +1196,7 @@ export default function Home({
                             <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/20 backdrop-blur-md text-amber-50 border border-white/25">
                                 {t('home.cta_badge')}
                             </span>
-                            <h2 className="font-serif font-bold text-3xl sm:text-5xl text-white tracking-tight leading-tight">
+                            <h2 className="font-bold text-3xl sm:text-5xl text-white tracking-tight leading-tight">
                                 {t('home.cta_title')}
                             </h2>
                             <p className="text-sm sm:text-base text-amber-100/90 max-w-2xl mx-auto leading-relaxed">
@@ -1252,7 +1252,7 @@ export default function Home({
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                                         </svg>
                                     </div>
-                                    <span className="font-serif font-bold text-stone-900 text-base">{t('home.institute_name')} – {t('home.system_title')}</span>
+                                    <span className="font-bold text-stone-900 text-base">{t('home.institute_name')} – {t('home.system_title')}</span>
                                 </div>
                                 <p className="text-xs text-stone-500 leading-relaxed">
                                     {t('home.footer_desc')}
@@ -1279,7 +1279,7 @@ export default function Home({
 
                             {/* Social Connect & Quick Navigation */}
                             <div className="md:col-span-1 lg:col-span-4 space-y-3 text-xs">
-                                <h4 className="font-serif font-bold text-sm text-stone-900">{t('home.footer_connect_title')}</h4>
+                                <h4 className="font-bold text-sm text-stone-900">{t('home.footer_connect_title')}</h4>
                                 <div className="flex flex-wrap items-center gap-2">
                                     {monastery?.facebook && (
                                         <a
@@ -1313,7 +1313,7 @@ export default function Home({
                             {/* Monastery Donation Section */}
                             <div className="md:col-span-1 lg:col-span-4 space-y-2.5 text-xs">
                                 <div className="flex items-center justify-between gap-2">
-                                    <h4 className="font-serif font-bold text-sm text-stone-900 flex items-center gap-1.5">
+                                    <h4 className="font-bold text-sm text-stone-900 flex items-center gap-1.5">
                                         <svg className="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                                         </svg>

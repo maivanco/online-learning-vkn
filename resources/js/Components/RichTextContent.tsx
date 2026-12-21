@@ -35,7 +35,7 @@ export default function RichTextContent({
         <div
             className={cn(
                 'prose prose-stone prose-sm max-w-none break-words text-stone-700',
-                'prose-headings:font-serif prose-headings:text-stone-900 prose-headings:mt-4 prose-headings:mb-2 prose-headings:leading-relaxed',
+                'prose-headings:text-stone-900 prose-headings:mt-4 prose-headings:mb-2 prose-headings:leading-relaxed',
                 'prose-ul:my-2 prose-ol:my-2 prose-li:my-1 prose-li:text-inherit',
                 'prose-blockquote:my-2 prose-blockquote:border-amber-400 prose-blockquote:text-stone-700 prose-blockquote:leading-[1.8]',
                 'prose-pre:my-2 prose-pre:text-xs prose-code:text-xs',
