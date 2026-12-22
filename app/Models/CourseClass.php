@@ -67,5 +67,12 @@ class CourseClass extends Model
     {
         return $this->hasMany(ClassComment::class, 'class_id');
     }
-}
 
+    /**
+     * Announcements targeting this class.
+     */
+    public function announcements(): HasMany
+    {
+        return $this->hasMany(Announcement::class, 'class_id');
+    }
+}

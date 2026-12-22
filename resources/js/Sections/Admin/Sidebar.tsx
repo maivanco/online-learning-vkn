@@ -47,6 +47,25 @@ export default function Sidebar() {
             ],
         },
         {
+            label: t('nav.announcements'),
+            href: admin_url('announcements'),
+            icon: (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+                </svg>
+            ),
+            children: [
+                {
+                    label: t('nav.announcements_list'),
+                    href: admin_url('announcements'),
+                },
+                {
+                    label: t('nav.announcements_create'),
+                    href: admin_url('announcements/create'),
+                },
+            ],
+        },
+        {
             label: t('nav.users_roles'),
             href: admin_url('users'),
             icon: (
@@ -140,9 +159,11 @@ export default function Sidebar() {
                                     {isParentActive && (
                                         <div className="ml-5 pl-3 border-l border-stone-800/80 space-y-1 py-1">
                                             {item.children.map((sub) => {
-                                                const isSubActive = sub.href === admin_url('questions/import')
-                                                    ? url.startsWith(sub.href)
-                                                    : (url === sub.href || url.startsWith(`${sub.href}?`));
+                                                const isSubActive =
+                                                    sub.href === admin_url('questions/import') ||
+                                                    sub.href === admin_url('announcements/create')
+                                                        ? url.startsWith(sub.href)
+                                                        : (url === sub.href || url.startsWith(`${sub.href}?`));
 
                                                 return (
                                                     <Link

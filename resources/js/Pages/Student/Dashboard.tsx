@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
-import { PageProps } from '@/types';
+import { AnnouncementItem, PageProps } from '@/types';
 import { useTranslation } from '@/utils/useTranslation';
 import CourseTagBadges from '@/Components/CourseTagBadges';
+import NotificationBell from '@/Components/Student/NotificationBell';
+import AnnouncementDetailModal from '@/Components/Announcements/AnnouncementDetailModal';
 
 interface LessonProgress {
     id: number;
@@ -48,6 +51,7 @@ interface EnrolledClass {
 
 interface StudentDashboardProps extends PageProps {
     enrolledClasses: EnrolledClass[];
+    announcements?: AnnouncementItem[];
     upcomingClasses?: any[];
     practiceTarget?: number;
     user: {
@@ -57,8 +61,36 @@ interface StudentDashboardProps extends PageProps {
     };
 }
 
-export default function StudentDashboard({ auth, enrolledClasses, practiceTarget = 10, user, flash }: StudentDashboardProps) {
+export default function StudentDashboard({
+    auth,
+    enrolledClasses,
+    announcements = [],
+    practiceTarget = 10,
+    user,
+    flash,
+    locale = 'en',
+}: StudentDashboardProps) {
     const t = useTranslation();
+    const [selectedAnnouncement, setSelectedAnnouncement] = useState<AnnouncementItem | null>(null);
+
+    const formatAnnouncementDate = (dateString: string | null | undefined) => {
+        if (!dateString) {
+            return '';
+        }
+        const parsed = new Date(dateString);
+        if (Number.isNaN(parsed.getTime())) {
+            return '';
+        }
+        try {
+            return new Intl.DateTimeFormat(locale === 'vi' ? 'vi-VN' : 'en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+            }).format(parsed);
+        } catch {
+            return parsed.toLocaleDateString();
+        }
+    };
 
     return (
         <div className="min-h-screen bg-stone-100 font-sans text-stone-900">
@@ -81,7 +113,9 @@ export default function StudentDashboard({ auth, enrolledClasses, practiceTarget
                         </span>
                     </div>
 
-                    <div className="flex items-center gap-4 text-xs">
+                    <div className="flex items-center gap-3 sm:gap-4 text-xs">
+                        <NotificationBell />
+
                         <div className="text-right hidden sm:block">
                             <div className="font-semibold text-stone-200">{user.name}</div>
                             <div className="text-[11px] text-amber-400 font-mono">{t('student.username_display', { username: user.username })}</div>
@@ -129,6 +163,84 @@ export default function StudentDashboard({ auth, enrolledClasses, practiceTarget
                         </p>
                     </div>
                 </div>
+
+                {/* Latest Announcements */}
+                <section className="space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                        <div>
+                            <h2 className="font-bold text-lg text-stone-900">
+                                {t('announcements.dashboard_title')}
+                            </h2>
+                            <p className="text-xs text-stone-500 mt-0.5">
+                                {t('announcements.dashboard_subtitle')}
+                            </p>
+                        </div>
+                        <span className="inline-flex items-center self-start sm:self-auto px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-200/80">
+                            {t('announcements.dashboard_badge')}
+                        </span>
+                    </div>
+
+                    {announcements.length === 0 ? (
+                        <div className="bg-white rounded-2xl border border-stone-200 p-6 text-center text-xs text-stone-500 shadow-sm">
+                            {t('announcements.dashboard_empty')}
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            {announcements.map((item) => (
+                                <button
+                                    key={item.id}
+                                    type="button"
+                                    onClick={() => setSelectedAnnouncement(item)}
+                                    className="group text-left bg-white rounded-2xl border border-stone-200 p-5 shadow-sm hover:shadow-md hover:border-amber-300 transition flex flex-col justify-between gap-4"
+                                >
+                                    <div className="space-y-2.5">
+                                        <div className="flex items-center gap-1.5 flex-wrap">
+                                            {item.is_pinned && (
+                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                                                    <svg className="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20">
+                                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                                    </svg>
+                                                    {t('announcements.badge_pinned')}
+                                                </span>
+                                            )}
+                                            <span
+                                                className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                                                    item.course_class
+                                                        ? 'bg-sky-50 text-sky-800 border-sky-200'
+                                                        : 'bg-stone-100 text-stone-600 border-stone-200'
+                                                }`}
+                                            >
+                                                {item.course_class?.name || t('announcements.badge_global')}
+                                            </span>
+                                        </div>
+
+                                        <h3 className="font-bold text-sm text-stone-900 group-hover:text-amber-700 transition leading-snug line-clamp-2">
+                                            {item.title}
+                                        </h3>
+
+                                        {item.excerpt && (
+                                            <p className="text-xs text-stone-600 leading-relaxed line-clamp-3">
+                                                {item.excerpt}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <div className="pt-3 border-t border-stone-100 flex items-center justify-between gap-2 text-[11px]">
+                                        <span className="text-stone-400">
+                                            {formatAnnouncementDate(item.published_at)}
+                                        </span>
+                                        <span className="font-semibold text-amber-700 group-hover:translate-x-0.5 transition inline-flex items-center gap-1">
+                                            {t('announcements.action_read_more')}
+                                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+                                            </svg>
+                                        </span>
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </section>
 
                 {/* Enrolled Classes List */}
                 <div className="space-y-4">
@@ -436,6 +548,13 @@ export default function StudentDashboard({ auth, enrolledClasses, practiceTarget
                     </a>
                 </div>
             </main>
+
+            <AnnouncementDetailModal
+                announcement={selectedAnnouncement}
+                show={Boolean(selectedAnnouncement)}
+                onClose={() => setSelectedAnnouncement(null)}
+                locale={locale}
+            />
         </div>
     );
 }

@@ -4,6 +4,7 @@ import { PageProps, ClassCommentItem } from '@/types';
 import { useTranslation } from '@/utils/useTranslation';
 import CourseTagBadges from '@/Components/CourseTagBadges';
 import ClassCommentsSection from '@/Components/Comments/ClassCommentsSection';
+import NotificationBell from '@/Components/Student/NotificationBell';
 
 interface LessonItem {
     id: number;
@@ -80,7 +81,7 @@ export default function StudentClassShow({ auth, classItem, comments = [], pract
                         </span>
                     </div>
 
-                    <div className="flex items-center gap-4 text-xs">
+                    <div className="flex items-center gap-3 sm:gap-4 text-xs">
                         <Link
                             href={route('student.dashboard')}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-700 text-stone-300 hover:text-white hover:bg-stone-800 transition"
@@ -90,6 +91,8 @@ export default function StudentClassShow({ auth, classItem, comments = [], pract
                             </svg>
                             <span>{t('student.back_to_dashboard')}</span>
                         </Link>
+
+                        <NotificationBell />
 
                         <div className="text-right hidden sm:block">
                             <div className="font-semibold text-stone-200">{user.name}</div>

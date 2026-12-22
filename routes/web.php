@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\ClassManagerController;
 use App\Http\Controllers\Admin\MaterialController;
 use App\Http\Controllers\Admin\MediaController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Admin\UserManagerController;
 use App\Http\Controllers\ClassCommentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Student\StudentCourseController;
+use App\Http\Controllers\Student\StudentNotificationController;
 use App\Models\Course;
 use App\Models\CourseClass;
 use App\Models\User;
@@ -132,6 +134,15 @@ Route::middleware(['auth', 'role:admin,teacher'])->prefix('admin')->name('admin.
     Route::put('/questions/{id}', [QuestionBankController::class, 'update'])->name('questions.update');
     Route::delete('/questions/{id}', [QuestionBankController::class, 'destroy'])->name('questions.destroy');
 
+    // Announcements Management
+    Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
+    Route::get('/announcements/create', [AnnouncementController::class, 'create'])->name('announcements.create');
+    Route::post('/announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
+    Route::get('/announcements/{announcement}/edit', [AnnouncementController::class, 'edit'])->name('announcements.edit');
+    Route::put('/announcements/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
+    Route::patch('/announcements/{announcement}/publish', [AnnouncementController::class, 'publish'])->name('announcements.publish');
+    Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+
     // Users & Roles Management
     Route::get('/users', [UserManagerController::class, 'index'])->name('users.index');
     Route::post('/users', [UserManagerController::class, 'store'])->name('users.store');
@@ -187,6 +198,10 @@ Route::middleware(['auth'])->prefix('student')->name('student.')->group(function
 
     // Class Certificate (Graduated Students)
     Route::get('/classes/{classId}/certificate', [StudentCourseController::class, 'showCertificate'])->name('class.certificate');
+
+    // Student Notifications
+    Route::post('/notifications/{notificationId}/read', [StudentNotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [StudentNotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
 });
 
 // ==========================================

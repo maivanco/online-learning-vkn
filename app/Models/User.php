@@ -152,4 +152,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(ClassComment::class, 'user_id');
     }
+
+    /**
+     * Announcements authored by this user.
+     */
+    public function announcements(): HasMany
+    {
+        return $this->hasMany(Announcement::class, 'user_id');
+    }
 }

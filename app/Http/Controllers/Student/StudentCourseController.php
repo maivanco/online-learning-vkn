@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Student\StoreMaterialFeedbackRequest;
+use App\Models\Announcement;
 use App\Models\ClassComment;
 use App\Models\CourseClass;
 use App\Models\Lesson;
@@ -95,8 +96,45 @@ class StudentCourseController extends Controller
                 ];
             });
 
+        $enrolledClassIds = $user->enrolledClasses()
+            ->whereIn('class_user.status', ['enrolled', 'completed'])
+            ->pluck('classes.id')
+            ->all();
+
+        $announcements = Announcement::query()
+            ->published()
+            ->where(function ($query) use ($enrolledClassIds): void {
+                $query->whereNull('class_id');
+                if ($enrolledClassIds !== []) {
+                    $query->orWhereIn('class_id', $enrolledClassIds);
+                }
+            })
+            ->orderedForDisplay()
+            ->with(['author:id,name', 'courseClass:id,name'])
+            ->limit(4)
+            ->get()
+            ->map(fn (Announcement $announcement): array => [
+                'id' => $announcement->id,
+                'title' => $announcement->title,
+                'slug' => $announcement->slug,
+                'excerpt' => $announcement->excerpt(160),
+                'content' => $announcement->content,
+                'is_pinned' => $announcement->is_pinned,
+                'published_at' => $announcement->published_at?->toIso8601String(),
+                'author' => $announcement->author ? [
+                    'id' => $announcement->author->id,
+                    'name' => $announcement->author->name,
+                ] : null,
+                'course_class' => $announcement->courseClass ? [
+                    'id' => $announcement->courseClass->id,
+                    'name' => $announcement->courseClass->name,
+                ] : null,
+            ])
+            ->values();
+
         return Inertia::render('Student/Dashboard', [
             'enrolledClasses' => $classes,
+            'announcements' => $announcements,
             'upcomingClasses' => [],
             'practiceTarget' => Setting::getPracticeTarget(),
             'user' => [
