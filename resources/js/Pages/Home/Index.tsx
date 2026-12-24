@@ -4,14 +4,6 @@ import { PageProps } from '@/types';
 import { useTranslation } from '@/utils/useTranslation';
 import CourseTagBadges, { getCourseTagLabel } from '@/Components/CourseTagBadges';
 
-interface LessonItem {
-    id: number;
-    course_id: number;
-    title: string;
-    slug?: string;
-    order?: number;
-}
-
 interface CourseItem {
     id: number;
     parent_id?: number | null;
@@ -29,7 +21,6 @@ interface CourseItem {
     lessons_count: number;
     classes_count: number;
     order?: number;
-    lessons?: LessonItem[];
     parent?: {
         id: number;
         title: string;
@@ -118,8 +109,7 @@ export default function Home({
                 !query ||
                 course.title.toLowerCase().includes(query) ||
                 (course.description && course.description.toLowerCase().includes(query)) ||
-                (course.tags && course.tags.some((tag) => tag.toLowerCase().includes(query) || getCourseTagLabel(tag, t).toLowerCase().includes(query))) ||
-                (course.lessons && course.lessons.some((l) => l.title.toLowerCase().includes(query)));
+                (course.tags && course.tags.some((tag) => tag.toLowerCase().includes(query) || getCourseTagLabel(tag, t).toLowerCase().includes(query)));
 
             return matchesCat && matchesQuery;
         });
@@ -1003,7 +993,6 @@ export default function Home({
                         ) : (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
                                 {filteredCourses.map((course, idx) => {
-                                    const hasLessons = course.lessons && course.lessons.length > 0;
                                     const hasChildren = course.children && course.children.length > 0;
 
                                     return (
@@ -1065,28 +1054,6 @@ export default function Home({
                                                     </div>
                                                 </div>
 
-                                                {/* Lessons list */}
-                                                {hasLessons && (
-                                                    <div className="pt-4 border-t border-stone-100 space-y-2.5">
-                                                        <div className="flex items-center gap-1.5 text-xs font-semibold text-stone-800">
-                                                            <svg className="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                                                            </svg>
-                                                            <span>{t('home.lessons_title')} ({course.lessons!.length})</span>
-                                                        </div>
-                                                        <ul className="space-y-1.5 pl-1">
-                                                            {course.lessons!.map((lesson, lIdx) => (
-                                                                <li key={lesson.id} className="flex items-start gap-2.5 text-xs text-stone-700">
-                                                                    <span className="w-5 h-5 rounded-md bg-amber-50 text-amber-700 text-[10px] font-bold flex items-center justify-center shrink-0 border border-amber-200/60 mt-0.5">
-                                                                        {lesson.order ?? lIdx + 1}
-                                                                    </span>
-                                                                    <span className="leading-snug py-0.5 font-medium">{lesson.title}</span>
-                                                                </li>
-                                                            ))}
-                                                        </ul>
-                                                    </div>
-                                                )}
-
                                                 {/* Sub-courses / Tracks */}
                                                 {hasChildren && (
                                                     <div className="pt-4 border-t border-stone-100 space-y-3">
@@ -1099,7 +1066,6 @@ export default function Home({
 
                                                         <div className="space-y-3">
                                                             {course.children!.map((child) => {
-                                                                const childHasLessons = child.lessons && child.lessons.length > 0;
                                                                 return (
                                                                     <div
                                                                         key={child.id}
@@ -1142,40 +1108,10 @@ export default function Home({
                                                                                 />
                                                                             )}
                                                                         </div>
-
-                                                                        {childHasLessons ? (
-                                                                            <div className="pt-2 border-t border-stone-200/60 space-y-1.5">
-                                                                                <span className="text-[10px] font-semibold text-stone-500 uppercase tracking-wider">
-                                                                                    {t('home.lessons_title')}
-                                                                                </span>
-                                                                                <ul className="space-y-1 pl-0.5">
-                                                                                    {child.lessons!.map((clesson, clIdx) => (
-                                                                                        <li key={clesson.id} className="flex items-start gap-2 text-[11px] text-stone-600">
-                                                                                            <span className="w-4 h-4 rounded bg-white text-stone-500 text-[9px] font-medium flex items-center justify-center shrink-0 border border-stone-200/80 mt-0.5">
-                                                                                                {clesson.order ?? clIdx + 1}
-                                                                                            </span>
-                                                                                            <span className="leading-snug py-0.5">{clesson.title}</span>
-                                                                                        </li>
-                                                                                    ))}
-                                                                                </ul>
-                                                                            </div>
-                                                                        ) : (
-                                                                            <p className="text-[10px] text-stone-400 italic pt-1">
-                                                                                {t('home.no_lessons')}
-                                                                            </p>
-                                                                        )}
                                                                     </div>
                                                                 );
                                                             })}
                                                         </div>
-                                                    </div>
-                                                )}
-
-                                                {!hasLessons && !hasChildren && (
-                                                    <div className="pt-4 border-t border-stone-100">
-                                                        <p className="text-xs text-stone-400 italic">
-                                                            {t('home.no_lessons')}
-                                                        </p>
                                                     </div>
                                                 )}
                                             </div>

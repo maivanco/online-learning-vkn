@@ -25,28 +25,27 @@ use Inertia\Response;
 class StudentCourseController extends Controller
 {
     /**
-     * Student dashboard displaying enrolled classes, lesson progressions, and class final exam eligibility.
+     * Student dashboard displaying enrolled classes, lesson completion progress, and class final exam eligibility.
      */
     public function dashboard(Request $request): Response
     {
         $user = $request->user();
 
         // All monastery classes with progression for this student
-        $classes = CourseClass::with(['course.lessons', 'user', 'students'])
+        $classes = CourseClass::with(['course.lessons:id,course_id', 'user', 'students'])
             ->orderBy('created_at', 'desc')
             ->get()
             ->map(function ($cls) use ($user) {
-                $lessons = $cls->course?->lessons ?? collect();
-                $progressRecords = StudentProgress::where('user_id', $user->id)
-                    ->where('class_id', $cls->id)
-                    ->get()
-                    ->keyBy('lesson_id');
+                $lessonIds = $cls->course?->lessons?->pluck('id') ?? collect();
+                $totalLessons = $lessonIds->count();
+                $completedLessonsCount = $totalLessons > 0
+                    ? StudentProgress::where('user_id', $user->id)
+                        ->where('class_id', $cls->id)
+                        ->whereIn('lesson_id', $lessonIds)
+                        ->where('is_completed', true)
+                        ->count()
+                    : 0;
 
-                $lessonsDataResult = $this->buildLessonsWithSequentialLock($lessons, $progressRecords);
-                $lessonsData = $lessonsDataResult['lessons'];
-                $completedLessonsCount = $lessonsDataResult['completed_count'];
-
-                $totalLessons = $lessons->count();
                 $percentage = $totalLessons > 0 ? round(($completedLessonsCount / $totalLessons) * 100) : 0;
                 $isAllLessonsCompleted = ($totalLessons > 0 && $completedLessonsCount >= $totalLessons);
 
@@ -92,7 +91,6 @@ class StudentCourseController extends Controller
                         'incorrect_count' => $examAttempt->incorrect_count,
                         'is_completed' => $examAttempt->total_questions > 0 && $examAttempt->answered_count >= $examAttempt->total_questions,
                     ] : null,
-                    'lessons' => $lessonsData,
                 ];
             });
 
@@ -136,7 +134,6 @@ class StudentCourseController extends Controller
             'enrolledClasses' => $classes,
             'announcements' => $announcements,
             'upcomingClasses' => [],
-            'practiceTarget' => Setting::getPracticeTarget(),
             'user' => [
                 'name' => $user->name,
                 'username' => $user->username,

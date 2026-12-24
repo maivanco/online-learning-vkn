@@ -76,21 +76,18 @@ class SequentialLessonLockTest extends TestCase
         ]);
     }
 
-    public function test_student_dashboard_and_class_detail_lock_lessons_sequentially(): void
+    public function test_class_detail_locks_lessons_sequentially_and_dashboard_omits_lesson_list(): void
     {
         $this->actingAs($this->student);
 
-        // Initially only Lesson 1 is unlocked
+        // Initially only Lesson 1 is unlocked; dashboard omits the lesson list and shows 0/3 progress
         $this->get(route('student.dashboard'))
             ->assertOk()
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('Student/Dashboard')
-                ->where('enrolledClasses.0.lessons.0.id', $this->lessonOne->id)
-                ->where('enrolledClasses.0.lessons.0.is_locked', false)
-                ->where('enrolledClasses.0.lessons.1.id', $this->lessonTwo->id)
-                ->where('enrolledClasses.0.lessons.1.is_locked', true)
-                ->where('enrolledClasses.0.lessons.2.id', $this->lessonThree->id)
-                ->where('enrolledClasses.0.lessons.2.is_locked', true)
+                ->where('enrolledClasses.0.completed_lessons', 0)
+                ->where('enrolledClasses.0.total_lessons', 3)
+                ->missing('enrolledClasses.0.lessons')
             );
 
         $this->get(route('student.classes.show', $this->class->id))
@@ -105,7 +102,7 @@ class SequentialLessonLockTest extends TestCase
                 ->where('classItem.lessons.2.is_locked', true)
             );
 
-        // Complete Lesson 1 -> Lesson 2 unlocks, Lesson 3 stays locked
+        // Complete Lesson 1 -> Lesson 2 unlocks, Lesson 3 stays locked; dashboard shows 1/3 progress
         StudentProgress::create([
             'user_id' => $this->student->id,
             'class_id' => $this->class->id,
@@ -120,9 +117,9 @@ class SequentialLessonLockTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('Student/Dashboard')
-                ->where('enrolledClasses.0.lessons.0.is_locked', false)
-                ->where('enrolledClasses.0.lessons.1.is_locked', false)
-                ->where('enrolledClasses.0.lessons.2.is_locked', true)
+                ->where('enrolledClasses.0.completed_lessons', 1)
+                ->where('enrolledClasses.0.total_lessons', 3)
+                ->missing('enrolledClasses.0.lessons')
             );
 
         $this->get(route('student.classes.show', $this->class->id))
@@ -134,7 +131,7 @@ class SequentialLessonLockTest extends TestCase
                 ->where('classItem.lessons.2.is_locked', true)
             );
 
-        // Complete Lesson 2 -> all three lessons are unlocked
+        // Complete Lesson 2 -> all three lessons are unlocked; dashboard shows 2/3 progress
         StudentProgress::create([
             'user_id' => $this->student->id,
             'class_id' => $this->class->id,
@@ -149,9 +146,18 @@ class SequentialLessonLockTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('Student/Dashboard')
-                ->where('enrolledClasses.0.lessons.0.is_locked', false)
-                ->where('enrolledClasses.0.lessons.1.is_locked', false)
-                ->where('enrolledClasses.0.lessons.2.is_locked', false)
+                ->where('enrolledClasses.0.completed_lessons', 2)
+                ->where('enrolledClasses.0.total_lessons', 3)
+                ->missing('enrolledClasses.0.lessons')
+            );
+
+        $this->get(route('student.classes.show', $this->class->id))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component('Student/Classes/Show')
+                ->where('classItem.lessons.0.is_locked', false)
+                ->where('classItem.lessons.1.is_locked', false)
+                ->where('classItem.lessons.2.is_locked', false)
             );
     }
 

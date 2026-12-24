@@ -130,12 +130,12 @@ class BuddhistCoursesTest extends TestCase
             ->component('Home/Index')
             ->has('courses', 1)
             ->where('courses.0.title', $this->course->title)
-            ->has('courses.0.lessons', 1)
-            ->where('courses.0.lessons.0.title', $this->lesson->title)
+            ->where('courses.0.lessons_count', 1)
+            ->missing('courses.0.lessons')
             ->has('courses.0.children', 1)
             ->where('courses.0.children.0.title', 'Cetasika Paramattha')
-            ->has('courses.0.children.0.lessons', 1)
-            ->where('courses.0.children.0.lessons.0.title', 'Lesson 1: Cetasika Overview')
+            ->where('courses.0.children.0.lessons_count', 1)
+            ->missing('courses.0.children.0.lessons')
             ->has('monastery')
             ->where('monastery.zalo', '+84866232459')
         );
@@ -513,6 +513,7 @@ class BuddhistCoursesTest extends TestCase
         $response->assertStatus(200);
         $response->assertInertia(fn ($page) => $page->component('Student/Dashboard')
             ->has('enrolledClasses', 2)
+            ->missing('enrolledClasses.0.lessons')
         );
     }
 
